@@ -11,18 +11,30 @@
  *
  * PDPA: ไม่ส่ง reason, type/type_label, ไฟล์แนบ, history, ผลรับทราบรายบุคคล ออกไป
  *
- * วิธีติดตั้ง
- *  1) script.google.com > New project > วางโค้ดนี้ (หรือเพิ่มเป็นไฟล์ใหม่ในโปรเจกต์ระบบจัดสอนแทน แล้วเปลี่ยนชื่อ doGet เป็น portalApi_ และเรียกจาก doGet เดิมเมื่อ e.parameter.action === 'timetable')
- *  2) Deploy > New deployment > Web app : Execute as **Me** | Who has access **Anyone**
- *  3) นำ URL ที่ลงท้าย /exec ใส่ใน config/api_url.txt แล้วรัน python scripts/build.py
+ * โปรเจกต์ Apps Script: 1ZO5ySFpxMYcEZ1l3bpOXAWSVJxn-NTpgncnOGkzvH91mg0m7tCgYVbGh (ดู .clasp.json)
+ * ติดตั้ง/อัปเดต : ในโฟลเดอร์นี้รัน  clasp push -f  แล้ว  clasp deploy -d "KJST Portal API"
+ *   (appsscript.json ตั้ง webapp = Execute as me + Anyone ไว้แล้ว)
+ * URL เว็บแอป : https://script.google.com/macros/s/<deploymentId>/exec  → ใส่ใน config/api_url.txt แล้วรัน python scripts/build.py
+ * ทดสอบ : เปิด URL + ?action=ping ต้องได้ {"ok":true,...}
  */
 const DB_ID = '1CrMI5NlO-rygxZDTtCSENSiW2BZww0DcPFHXRUEdP0U';   // KJST Substitute Teaching
 const CACHE_SEC = 120;
 
 function doGet(e) {
-  const cache = CacheService.getScriptCache();
-  let body = getCached_(cache);
-  if (!body) { body = JSON.stringify(build_()); putCached_(cache, body); }
+  const action = (e && e.parameter && e.parameter.action) || 'timetable';
+  let body;
+  try {
+    if (action === 'ping') {
+      body = JSON.stringify({ ok: true, at: new Date().toISOString() });
+    } else {
+      const cache = CacheService.getScriptCache();
+      const fresh = e && e.parameter && e.parameter.fresh === '1';
+      body = fresh ? null : getCached_(cache);
+      if (!body) { body = JSON.stringify(build_()); putCached_(cache, body); }
+    }
+  } catch (err) {
+    body = JSON.stringify({ error: String(err && err.message || err) });
+  }
   return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -77,9 +89,9 @@ function build_() {
   };
 }
 
-/* CacheService จำกัด 100KB ต่อคีย์ จึงแบ่งเก็บเป็นชิ้น */
+/* CacheService จำกัด 100KB (ไบต์) ต่อคีย์ — อักษรไทย 1 ตัว = 3 ไบต์ จึงแบ่งชิ้นละ 30,000 ตัวอักษร */
 function putCached_(cache, body) {
-  const size = 90000, parts = Math.ceil(body.length / size), obj = { tt_n: String(parts) };
+  const size = 30000, parts = Math.ceil(body.length / size), obj = { tt_n: String(parts) };
   for (let i = 0; i < parts; i++) obj['tt_' + i] = body.substr(i * size, size);
   try { cache.putAll(obj, CACHE_SEC); } catch (err) {}
 }
