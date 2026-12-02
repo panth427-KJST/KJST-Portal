@@ -140,11 +140,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;padding-block:34p
 .sec-head .tag{font-family:var(--f-display);font-size:.78rem;font-weight:500;color:var(--navy);background:var(--surface-2);border-radius:99px;padding:3px 10px}
 
 /* ---------- daily tiles ---------- */
-.daily{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.daily{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .tile{display:flex;flex-direction:column;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
 .tile:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
-.tile .art{aspect-ratio:16/10;max-width:100%;background:var(--surface-2);display:grid;place-items:center;border-bottom:1px solid var(--line)}
-.tile .art svg{width:82%;height:auto}
+.tile .art{aspect-ratio:2/1;max-width:100%;background:var(--surface-2);display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.tile .art svg{width:auto;height:88%;max-width:90%}
 .tile .body{padding:14px 16px 16px;display:grid;gap:4px;flex:1}
 .tile h3{font-size:1.04rem;font-weight:600;color:var(--ink)}
 .tile p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
@@ -420,7 +420,7 @@ __SWITCHER__
   <section id="daily" aria-labelledby="h-daily">
     <div class="sec-head">
       <div><h2 id="h-daily">ระบบที่ใช้ทุกวัน</h2><p>เข้าระบบหลักได้ในคลิกเดียว</p></div>
-      <span class="tag">8 ระบบ</span>
+      <span class="tag">9 ระบบ</span>
     </div>
     <div class="daily" id="dailyGrid"></div>
   </section>
@@ -529,6 +529,7 @@ substitute:`<svg viewBox="0 0 160 100"><ellipse class="il-blob" cx="80" cy="56" 
 eoffice:`<svg viewBox="0 0 160 100"><ellipse class="il-blob" cx="80" cy="56" rx="70" ry="40"/><rect class="il-paper" x="60" y="12" width="52" height="64" rx="5" stroke="var(--navy)" stroke-width="3" transform="rotate(8 86 44)"/><g transform="rotate(8 86 44)"><rect class="il-soft" x="68" y="24" width="34" height="4" rx="2"/><rect class="il-soft" x="68" y="32" width="28" height="4" rx="2"/><rect class="il-soft" x="68" y="40" width="34" height="4" rx="2"/><circle cx="96" cy="62" r="8" fill="none" stroke="var(--urgent)" stroke-width="3"/></g><rect class="il-navy" x="30" y="44" width="72" height="46" rx="6"/><path class="il-wl" d="M33 48l33 22 33-22"/><circle class="il-gold" cx="118" cy="30" r="10"/><path class="il-wl" d="M113 30l4 4 6-7"/></svg>`,
 escore:`<svg viewBox="0 0 160 100"><ellipse class="il-blob" cx="80" cy="56" rx="70" ry="40"/><rect class="il-paper" x="30" y="16" width="70" height="74" rx="6" stroke="var(--navy)" stroke-width="3"/><rect class="il-soft" x="40" y="28" width="34" height="5" rx="2.5"/><rect class="il-soft" x="40" y="40" width="50" height="4" rx="2"/><rect class="il-soft" x="40" y="50" width="50" height="4" rx="2"/><rect class="il-blue" x="42" y="70" width="8" height="12" rx="2"/><rect class="il-navy" x="54" y="62" width="8" height="20" rx="2"/><rect class="il-gold" x="66" y="58" width="8" height="24" rx="2"/><rect class="il-blue" x="78" y="66" width="8" height="16" rx="2"/><circle class="il-gold" cx="116" cy="40" r="20"/><text x="116" y="48" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="700" font-size="22" fill="var(--navy-deep)">4</text></svg>`,
 budget:`<svg viewBox="0 0 160 100"><ellipse class="il-blob" cx="80" cy="56" rx="70" ry="40"/><rect class="il-paper" x="32" y="16" width="66" height="74" rx="6" stroke="var(--navy)" stroke-width="3"/><rect class="il-navy" x="32" y="16" width="66" height="14" rx="6"/><rect class="il-navy" x="32" y="24" width="66" height="6"/><g class="il-soft"><rect x="40" y="38" width="30" height="4" rx="2"/><rect x="40" y="48" width="30" height="4" rx="2"/><rect x="40" y="58" width="30" height="4" rx="2"/><rect x="40" y="68" width="30" height="4" rx="2"/></g><g class="il-blue"><rect x="76" y="38" width="14" height="4" rx="2"/><rect x="76" y="48" width="10" height="4" rx="2"/><rect x="76" y="58" width="14" height="4" rx="2"/></g><rect class="il-gold" x="74" y="67" width="18" height="6" rx="3"/><ellipse class="il-gold" cx="118" cy="78" rx="16" ry="5"/><rect class="il-gold" x="102" y="66" width="32" height="12"/><ellipse class="il-gold" cx="118" cy="66" rx="16" ry="5" stroke="var(--paper)" stroke-width="2"/><ellipse class="il-gold" cx="124" cy="52" rx="13" ry="4.5"/><rect class="il-gold" x="111" y="42" width="26" height="10"/><ellipse class="il-gold" cx="124" cy="42" rx="13" ry="4.5" stroke="var(--paper)" stroke-width="2"/><text x="124" y="45" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="700" font-size="8" fill="var(--navy-deep)">฿</text></svg>`,
+shield:`<svg viewBox="0 0 160 100"><ellipse class="il-blob" cx="80" cy="56" rx="70" ry="40"/><path class="il-navy" d="M80 10l34 12v26c0 22-15 37-34 44-19-7-34-22-34-44V22z"/><path class="il-paper" d="M80 19l25 9v20c0 16-11 27-25 33-14-6-25-17-25-33V28z"/><circle class="il-blue" cx="80" cy="42" r="8"/><path class="il-blue" d="M66 66c1-9 7-14 14-14s13 5 14 14z"/><circle class="il-gold" cx="112" cy="70" r="13"/><path class="il-wl" d="M106 70l4 4 8-8"/><path class="il-gl" d="M30 40h10M28 52h10M32 64h8"/></svg>`,
 calendar:`<svg viewBox="0 0 160 100"><ellipse class="il-blob" cx="80" cy="56" rx="70" ry="40"/><rect class="il-paper" x="44" y="18" width="72" height="72" rx="8" stroke="var(--navy)" stroke-width="3"/><path class="il-navy" d="M44 26a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8v12H44z"/><rect class="il-gold" x="58" y="10" width="6" height="16" rx="3"/><rect class="il-gold" x="96" y="10" width="6" height="16" rx="3"/><text x="80" y="74" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="700" font-size="26" fill="var(--navy)">2/69</text><path d="M116 72l14 14" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/><circle cx="130" cy="34" r="6" class="il-red"/></svg>`,
 ehr:`<svg viewBox="0 0 160 100"><ellipse class="il-blob" cx="80" cy="56" rx="70" ry="40"/><rect class="il-navy" x="30" y="26" width="100" height="62" rx="8"/><rect class="il-paper" x="36" y="34" width="88" height="48" rx="5"/><circle class="il-blue" cx="58" cy="52" r="9"/><path class="il-blue" d="M44 76c1-8 7-13 14-13s13 5 14 13z"/><rect class="il-soft" x="80" y="46" width="36" height="5" rx="2.5"/><rect class="il-soft" x="80" y="56" width="28" height="4" rx="2"/><rect class="il-gold" x="80" y="66" width="20" height="6" rx="3"/><rect class="il-gold" x="72" y="16" width="16" height="14" rx="4"/></svg>`,
 eservice:`<svg viewBox="0 0 160 100"><ellipse class="il-blob" cx="80" cy="56" rx="70" ry="40"/><g transform="translate(96 52)"><circle r="24" class="il-navy"/><g class="il-navy"><rect x="-6" y="-32" width="12" height="12" rx="2"/><rect x="-6" y="20" width="12" height="12" rx="2"/><rect x="-32" y="-6" width="12" height="12" rx="2"/><rect x="20" y="-6" width="12" height="12" rx="2"/><rect x="-6" y="-32" width="12" height="12" rx="2" transform="rotate(45)"/><rect x="-6" y="20" width="12" height="12" rx="2" transform="rotate(45)"/><rect x="-32" y="-6" width="12" height="12" rx="2" transform="rotate(45)"/><rect x="20" y="-6" width="12" height="12" rx="2" transform="rotate(45)"/></g><circle r="9" class="il-paper"/></g><path d="M34 82l30-30" stroke="var(--gold)" stroke-width="9" stroke-linecap="round"/><path class="il-gold" d="M58 34a14 14 0 0 1 18 18l-6-1-3-7-7-3z"/></svg>`
@@ -544,6 +545,7 @@ const DAILY = [
  {art:"escore",t:"KJST e-Score",d:"บันทึกคะแนนเก็บและผลการเรียนรายวิชา",k:"เว็บแอป",u:"https://script.google.com/a/macros/kjst.ac.th/s/AKfycbwrNtIk94Peqe26Wf59mnmuAg1LNNSmiEfOrRvhOT8J-k01Za6r_Lzg_1ZocxeMT3qQwQ/exec",kw:"คะแนน score ปพ"},
  {art:"budget",t:"KJST e-Budget",d:"แบบคุมการเบิกจ่ายงบประมาณตามแผนปฏิบัติการ",k:"Sheets",u:"https://docs.google.com/spreadsheets/d/1NEQbnGaDLgNzG9HPSwOxMRYgxfdG31cFWWhhRiACliE/edit?usp=sharing",kw:"งบ งบประมาณ budget เบิกจ่าย แผน"},
  {art:"ehr",t:"KJST e-HR",d:"ระบบงานบุคลากร ข้อมูลครูและการลา",k:"เว็บแอป",u:"https://panth427-kjst.github.io/KJST-eHR/?openExternalBrowser=1",kw:"บุคลากร ลา hr"},
+ {art:"shield",t:"KJST Shield",d:"ระบบดูแลช่วยเหลือนักเรียน การมาเรียน ความประพฤติ และคะแนนพฤติกรรม",k:"เว็บแอป",u:"https://panth427-kjst.github.io/KJST-Shield/app/?openExternalBrowser=1",kw:"shield ดูแลช่วยเหลือ พฤติกรรม ความประพฤติ มาเรียน คะแนน กิจการนักเรียน"},
  {art:"eservice",t:"แจ้งซ่อม e-Service",d:"แจ้งซ่อมอาคาร ครุภัณฑ์ และติดตามสถานะงาน",k:"เว็บแอป",u:"https://script.google.com/macros/s/AKfycbzvT-AreoDYtZFySM2AbKcnoCO47LS7Aa8OyU0xN5iGBxK3zINPFtfY7rrwZ-RRPmTgSA/exec",kw:"ซ่อม service"}
 ];
 const GROUPS = [
@@ -594,8 +596,7 @@ const GROUPS = [
   ["ติดตามงานพิมพ์-ทำสำเนา","sheet","https://docs.google.com/spreadsheets/d/1njiBOjR-oT0tRRHIBRM6lIKY3Fw5dOdAG-UyIcuCQPc/edit?usp=sharing","พิมพ์ สำเนา"],
   ["แบบขอใช้รถโรงเรียน","doc","https://docs.google.com/document/d/1gbwqiLo3VEr4qI5SlMBPEugUAowqppm-/edit?usp=drive_link","รถ"]
  ]},
- {id:"stu",d:"KJST Shield ดูแลช่วยเหลือนักเรียน KJST Plus คะแนนความประพฤติ หอพัก",icon:"g-stu",t:"กลุ่มบริหารงานกิจการนักเรียน",items:[
-  ["KJST Shield ระบบดูแลช่วยเหลือนักเรียน","app","https://panth427-kjst.github.io/KJST-Shield/app/?openExternalBrowser=1","shield ดูแลช่วยเหลือ พฤติกรรม ความประพฤติ มาเรียน คะแนน"],
+ {id:"stu",d:"KJST Plus คะแนนความประพฤติ หอพัก",icon:"g-stu",t:"กลุ่มบริหารงานกิจการนักเรียน",items:[
   ["ระบบเพิ่มคะแนนพฤติกรรม (KJST Plus)","form","https://forms.gle/QUsSWqXMAZWZLEKy8","พฤติกรรม ความประพฤติ plus"],
   ["คะแนนความประพฤติ 2568","sheet","https://docs.google.com/spreadsheets/d/1v9PthrBwvfX-mpG98TZpThJdZ_9Knnvmg7gRb4Ef8VA/edit?usp=sharing","ความประพฤติ"],
   ["คะแนนความประพฤติ 2567","sheet","https://docs.google.com/spreadsheets/d/1539c6Lw0y79MUPNxQ6njIZ8vDU_ttqH1E3J78DhxZhI/edit?usp=drivesdk","ความประพฤติ"],
