@@ -215,7 +215,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;padding-block:34p
 .hols small{display:block;color:var(--muted);font-size:.78rem}
 
 /* ---------- timetable ---------- */
-.tt-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}
+.tt-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
 .who{flex:1 1 380px;min-width:0;display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 10px;flex-wrap:wrap}
 .ava{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--f-display);font-weight:600;background:var(--btn);color:#fff;font-size:1rem}
 .who .nm{flex:1;min-width:150px;line-height:1.3}
@@ -315,6 +315,7 @@ td.hr .slot.gone .flag{font-size:0;padding:0 5px}td.hr .slot.gone .flag::after{c
 .st{font-family:var(--f-display);font-size:.74rem;font-weight:600;border-radius:99px;padding:1px 8px;white-space:nowrap}
 .st.ok{background:var(--ok-soft);color:var(--ok)}
 .st.wait{background:var(--gold-soft);color:#92400E}
+.st.bad{background:var(--urgent-soft);color:var(--urgent)}
 :root[data-theme="dark"] .st.wait{color:#FCD34D}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .st.wait{color:#FCD34D}}
 td.off{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--surface-2) 6px 7px)}
@@ -356,6 +357,42 @@ footer .wrap{padding-block:22px;display:flex;justify-content:space-between;gap:1
   .kbd{display:none}
 }
 @media (max-width:440px){.daily{gap:10px}.tile .body{padding:10px 12px 12px}.tile p{display:none}.tile h3{font-size:.95rem}}
+/* ---------- timetable mode tabs / class picker ---------- */
+:root{--info:#0284C7;--info-soft:#E0F2FE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--info:#38BDF8;--info-soft:#0C2A3D}}
+:root[data-theme="dark"]{--info:#38BDF8;--info-soft:#0C2A3D}
+.tt-tabs{display:inline-flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px;flex-wrap:wrap}
+.tt-tabs button{font:inherit;font-family:var(--f-display);font-size:.92rem;font-weight:500;border:0;background:transparent;color:var(--muted);border-radius:9px;padding:8px 14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.tt-tabs button[aria-selected="true"]{background:var(--btn);color:#fff}
+.tt-tabs button:not([aria-selected="true"]):hover{background:var(--surface-2);color:var(--ink)}
+[data-mode="teacher"] .c-only,[data-mode="class"] .t-only{display:none!important}
+.cls-bar{flex:1 1 420px;min-width:0;display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.cls-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cls-row b{font-family:var(--f-display);font-size:.8rem;color:var(--muted);font-weight:500;min-width:58px}
+.cls-row button{font:inherit;font-family:var(--f-display);font-size:.86rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font-variant-numeric:tabular-nums}
+.cls-row button:hover{border-color:var(--blue)}
+.cls-row button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.cls-title{font-family:var(--f-display);font-weight:600;font-size:1.05rem;color:var(--navy)}
+.tt-info{background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:12px;padding:9px 14px;margin-bottom:10px;font-size:.92rem;display:flex;gap:10px;align-items:center}
+.tt-info b{font-family:var(--f-display)}
+.tt-info span{flex:1;min-width:0}
+.tt-info button{font:inherit;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1.1rem}
+.slot.clickable{cursor:pointer}
+.slot.clickable:hover{filter:brightness(.97);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 45%,transparent)}
+.slot.lunch{background:var(--cell-meet);align-items:center;justify-content:center;font-family:var(--f-display);color:#B45309;font-weight:600}
+.slot.free{background:transparent;outline:1px dashed var(--line)}
+.slot.free .s{color:var(--muted);font-weight:500}
+.slot.out{background:transparent;outline:1.5px dashed color-mix(in srgb,var(--muted) 60%,transparent)}
+.slot.out .s{color:var(--muted)}
+.slot.out .flag{background:var(--muted)}
+.slot.wait{background:var(--urgent-soft);outline:1.5px solid var(--urgent)}
+.slot.wait .flag{background:var(--urgent);color:#fff}
+.slot.caway{background:var(--info-soft);outline:1.5px solid var(--info)}
+.slot.caway .flag{background:var(--info);color:#fff}
+.slot.caway .s{color:var(--info)}
+.slot .t{font-size:.74rem;color:var(--muted)}
+.slot .cd{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
 /* ---------- compact: show all daily systems in one screen ---------- */
 [data-hd="a"] .hd .wrap{padding-block:14px 38px;gap:14px 24px}
 .brand{gap:14px}
@@ -499,15 +536,20 @@ __SWITCHER__
 
   <section id="timetable" aria-labelledby="h-tt">
     <div class="sec-head">
-      <div><h2 id="h-tt">ตารางสอนประจำสัปดาห์</h2><p>ตารางสอนปกติและการจัดสอนแทนจากฐานข้อมูลระบบจัดสอนแทน (KJST Substitute Teaching)</p></div>
+      <div><h2 id="h-tt">ตารางสอน · ตารางเรียน ประจำสัปดาห์</h2><p>ตารางปกติรวมการจัดสอนแทนล่าสุดจากระบบจัดสอนแทน (KJST Substitute Teaching)</p></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <a class="btn" href="https://panth427-kjst.github.io/Time-Table/Dashboard-2-2569.html" target="_blank" rel="noopener">ตารางทั้งโรงเรียน <svg width="16" height="16"><use href="#i-ext"/></svg></a>
         <a class="btn primary" href="https://script.google.com/a/macros/kjst.ac.th/s/AKfycbwLkY4-qSN5dshALjUTeu88VFKT1vyqnSb6U9k5izfsmHwxe6v270mGOsTNg8ijRZk6/exec?openExternalBrowser=1" target="_blank" rel="noopener">บันทึกการสอนแทน <svg width="16" height="16"><use href="#i-arrow"/></svg></a>
       </div>
     </div>
 
+    <div class="tt-tabs" role="tablist" aria-label="เลือกมุมมองตาราง">
+      <button type="button" role="tab" data-mode="teacher" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c.8-4.3 4-6.5 8-6.5s7.2 2.2 8 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ตารางสอนครู</button>
+      <button type="button" role="tab" data-mode="class" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M9 9v11M15 9v11" stroke="currentColor" stroke-width="2"/></svg>ตารางเรียนรายห้อง</button>
+    </div>
     <div class="tt-tools">
-      <div class="who" id="who"></div>
+      <div class="who t-only" id="who"></div>
+      <div class="cls-bar c-only" id="clsBar"></div>
       <div class="week" role="group" aria-label="เลือกสัปดาห์">
         <button class="btn" id="prevW" type="button" aria-label="สัปดาห์ก่อน">‹</button>
         <div class="lbl" id="weekLbl">–</div>
@@ -515,9 +557,9 @@ __SWITCHER__
         <button class="btn" id="thisW" type="button">สัปดาห์นี้</button>
       </div>
     </div>
-    <div class="recents" id="recents" hidden></div>
+    <div class="recents t-only" id="recents" hidden></div>
 
-    <div class="picker" id="picker" hidden>
+    <div class="picker t-only" id="picker" hidden>
       <div class="pk-head">
         <h3>เลือกครูเพื่อดูตารางสอน</h3>
         <label class="pk-search" for="pq">
@@ -534,8 +576,16 @@ __SWITCHER__
       </div>
     </div>
 
-    <div class="summary" id="summary"></div>
-    <div class="legend">
+    <div class="summary t-only" id="summary"></div>
+    <div class="legend c-only">
+      <span><i class="sw" style="background:var(--cell-own)"></i>คาบเรียนปกติ</span>
+      <span><i class="sw" style="background:var(--cell-meet)"></i>พักกลางวัน / กิจกรรม</span>
+      <span><i class="sw" style="background:var(--ok-soft);border-color:var(--ok)"></i>สอนแทน / ย้ายมา / สลับคาบ</span>
+      <span><i class="sw" style="border-style:dashed"></i>ย้ายออก (ว่าง) · กรอบเส้นประ = รอรับทราบ/เห็นชอบ</span>
+      <span><i class="sw" style="background:var(--urgent-soft);border-color:var(--urgent)"></i>รอจัดสอนแทน</span>
+      <span><i class="sw" style="background:var(--info-soft);border-color:var(--info)"></i>ห้องไม่อยู่</span>
+    </div>
+    <div class="legend t-only">
       <span><i class="sw" style="background:var(--cell-own)"></i>คาบสอนปกติ</span>
       <span><i class="sw" style="background:var(--cell-meet)"></i>ประชุม / กิจกรรม</span>
       <span><i class="sw" style="background:var(--urgent-soft);border-color:var(--urgent)"></i>มีผู้สอนแทน / ย้ายคาบออก</span>
@@ -543,6 +593,7 @@ __SWITCHER__
       <span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--surface-2) 0 3px,var(--surface) 3px 6px)"></i>นักเรียนไม่อยู่</span>
       <span><i class="sw" style="border-style:dashed"></i>เวรประจำวัน · กรอบเส้นประ = รอรับทราบ/เห็นชอบ</span>
     </div>
+    <div class="tt-info" id="ttInfo" hidden></div>
     <div class="grid-wrap" id="gridWrap"></div>
     <div class="daylist" id="dayList"></div>
 
@@ -587,7 +638,7 @@ eservice:`<svg viewBox="0 0 160 100"><ellipse class="il-blob" cx="80" cy="56" rx
 const ATT = "https://docs.google.com/spreadsheets/d/1KFVE1AenbfaRiAWxRefoU9xIR8b0fKgMZ4RReMnruhw/edit";
 const DAILY = [
  {art:"attendance",t:"รายงานการมาเรียน",d:"E-Attendance เช็กชื่อนักเรียนรายคาบ/รายวัน",k:"เว็บแอป",u:"https://panth427-kjst.github.io/KJST-Attendance/",kw:"เช็กชื่อ มาเรียน ขาด attendance"},
- {art:"timetable",t:"ตารางเรียน-ตารางสอน",d:"Dashboard ตารางเรียนนักเรียนและตารางสอนครู 2/2569",k:"เว็บแอป",u:"https://panth427-kjst.github.io/Time-Table/Dashboard-2-2569.html",kw:"ตาราง timetable"},
+ {art:"timetable",t:"ตารางเรียน-ตารางสอน",d:"รายห้องและรายครู ประจำสัปดาห์ รวมการจัดสอนแทนล่าสุด",k:"เว็บแอป",u:"timetable.html",kw:"ตาราง ตารางเรียน ตารางสอน timetable สอนแทน รายห้อง"},
  {art:"substitute",t:"ระบบจัดสอนแทน",d:"บันทึกการลา มอบหมายครูสอนแทน และสลับคาบ",k:"เว็บแอป",u:"https://script.google.com/a/macros/kjst.ac.th/s/AKfycbwLkY4-qSN5dshALjUTeu88VFKT1vyqnSb6U9k5izfsmHwxe6v270mGOsTNg8ijRZk6/exec?openExternalBrowser=1",kw:"สอนแทน ลา สลับคาบ"},
  {art:"eoffice",t:"KJST e-Office",d:"สารบรรณอิเล็กทรอนิกส์ รับ-ส่ง-เกษียนหนังสือราชการ",k:"เว็บแอป",u:"https://script.google.com/a/macros/kjst.ac.th/s/AKfycby1h12m12VD4QFgWy7UFv2BgnQIQr2exMJZTrNCcYeWX06zse4OdGo5584X_PESRTgAZw/exec",kw:"สารบรรณ หนังสือ eoffice"},
  {art:"escore",t:"KJST e-Score",d:"บันทึกคะแนนเก็บและผลการเรียนรายวิชา",k:"เว็บแอป",u:"https://script.google.com/a/macros/kjst.ac.th/s/AKfycbwrNtIk94Peqe26Wf59mnmuAg1LNNSmiEfOrRvhOT8J-k01Za6r_Lzg_1ZocxeMT3qQwQ/exec",kw:"คะแนน score ปพ"},
@@ -600,6 +651,7 @@ const GROUPS = [
  {id:"acad",d:"สารสนเทศวิชาการ ปฏิทินการศึกษา ทะเบียน-วัดผล รายชื่อนักเรียน",icon:"g-acad",t:"กลุ่มบริหารงานวิชาการ",items:[
   ["ระบบสารสนเทศกลุ่มบริหารงานวิชาการ","sheet","https://docs.google.com/spreadsheets/d/1PyjOp9j3lunBFPK2eOo92vw6wuQetTZW9PI6IcG_GGA/edit?usp=sharing"],
   ["ปฏิทินการศึกษา / ปฏิทินวิชาการ 2/2569","sheet","https://docs.google.com/spreadsheets/d/1fyZ25tW4qX8b5BpgtillgnX_0yAPDKqoOF6pL44cyR0/edit?usp=sharing","ปฏิทิน วันหยุด calendar กำหนดการ"],
+  ["Dashboard ตารางเรียน-ตารางสอน 2/2569","app","https://panth427-kjst.github.io/Time-Table/Dashboard-2-2569.html","ตาราง dashboard timetable"],
   ["ระบบงานทะเบียน-วัดผล (SGS)","web","https://sgs.bopp-obec.info/","sgs ทะเบียน วัดผล ปพ"],
   ["สถิติการมาเรียน","sheet",ATT+"#gid=1792444352","มาเรียน สถิติ"],
   ["รายงานการมาเรียนรายวัน (ชีตรวม)","sheet",ATT+"?usp=sharing","มาเรียน"],
@@ -767,7 +819,7 @@ function applySearch(){
 }
 
 /* ===== timetable (ฐานข้อมูล KJST Substitute Teaching) ===== */
-let showAll=false, CUR="", GROUPOF={}, pkGroup="ทั้งหมด", DATA=null, TEACHERS=[], BY=new Map(), DUTY=new Map(), weekMon=null;
+let MODE="teacher", CLS="", CBY=new Map(), CLASSES=[], showAll=false, CUR="", GROUPOF={}, pkGroup="ทั้งหมด", DATA=null, TEACHERS=[], BY=new Map(), DUTY=new Map(), weekMon=null;
 const NONTEACH=/^(HR|MEET|PLC|ประชุม|ชุมนุม|ลูกเสือ|กิจกรรม)/i;
 const isMeet=r=>NONTEACH.test(r[3]||"")||NONTEACH.test(r[4]||"");
 function loadData(d,src){
@@ -775,6 +827,10 @@ function loadData(d,src){
   d.rows.forEach(r=>{const t=TEACHERS[r[0]];if(!BY.has(t))BY.set(t,[]);BY.get(t).push(r)});
   (d.duty||[]).forEach(r=>{const t=TEACHERS[r[0]];if(!DUTY.has(t))DUTY.set(t,[]);DUTY.get(t).push(r)});
   GROUPOF=d.groups||{};
+  CLASSES=d.classes||[]; CBY=new Map();
+  (d.crow||[]).forEach(r=>{const c=CLASSES[r[0]];if(!CBY.has(c))CBY.set(c,[]);CBY.get(c).push(r)});
+  if(!CBY.has(CLS)) CLS=CBY.has(store.get("kjst.class"))?store.get("kjst.class"):(CLASSES[0]||"");
+  renderClsBar();
   const up=new Date(d.updated);
   $("#srcDot").className="dot"+(src==="live"?" live":"");
   $("#srcTxt").textContent=(src==="live"?"เชื่อมต่อฐานข้อมูลระบบจัดสอนแทนแล้ว · ":"ข้อมูลจากฐานข้อมูลระบบจัดสอนแทน (ชุดล่าสุด) · ")+`อัปเดต ${up.toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"})} · ครู ${TEACHERS.length} คน`;
@@ -794,6 +850,7 @@ function weekEvents(){
   const ev=[];const add=(t,d,p,kind,o)=>{if(t)ev.push(Object.assign({t,d,p,kind},o))};
   itemsInWeek().forEach(i=>{
     const pend=i.st&&i.st!=="สมบูรณ์";const base={s:i.s,c:i.c,st:i.st,pend};
+    if(isWait(i)){add(i.a,i.d,i.p,"away",{...base,pend:false,lab:i.st||"ยังไม่ได้จัด",flag:"รอจัดสอนแทน"});return;}
     if(i.m==="sub"){add(i.a,i.d,i.p,"away",{...base,lab:`ครู${shortName(i.by||"")} สอนแทน`});add(i.by,i.d,i.p,"cover",{...base,lab:`สอนแทน ครู${shortName(i.a)}`});}
     else if(i.m==="swapF"){add(i.a,i.d,i.p,"away",{...base,lab:`ย้ายไป ${fmtD(i.sd)} คาบ ${i.sp}`,flag:"ย้ายคาบ"});add(i.a,i.sd,i.sp,"cover",{...base,lab:`ย้ายมาจาก ${fmtD(i.d)} คาบ ${i.p}`,flag:"คาบที่ย้ายมา"});}
     else if(i.m==="swapT"){
@@ -806,6 +863,58 @@ function weekEvents(){
     else add(i.a,i.d,i.p,"away",{...base,lab:i.ml||"ไม่ต้องจัด",flag:"ไม่ต้องจัด",soft:true});
   });
   return ev;
+}
+const WAIT_ST=["ต้องจัดใหม่","ส่งกลับแก้ไข","รอจัด","รอจัดสอนแทน"];
+const isWait=i=>WAIT_ST.includes(i.st)||i.ack==="declined"||(i.m==="sub"&&!i.by)||(i.m==="swapT"&&!i.sw)||(i.m==="swapF"&&!i.sd);
+const firstName=n=>shortName(n).split(/\s+/)[0]||"";
+const teacherShort=list=>String(list||"").split(/\s*;\s*/).filter(Boolean).map(firstName).join(", ");
+
+/* ===== ตารางเรียนรายห้อง ===== */
+function renderClsBar(){
+  const by={};CLASSES.forEach(c=>{const g=(c.match(/^ม\.\d/)||["อื่นๆ"])[0];(by[g]=by[g]||[]).push(c)});
+  $("#clsBar").innerHTML=`<div class="cls-row"><span class="cls-title">${esc(CLS||"เลือกห้องเรียน")}</span></div>`+Object.keys(by).map(g=>`<div class="cls-row"><b>${esc(g)}</b>${by[g].map(c=>`<button type="button" data-cls="${esc(c)}" aria-pressed="${c===CLS}">${esc(c.replace(/^ม\.\d\//,"/"))}</button>`).join("")}</div>`).join("");
+}
+const crowAt=(cls,dow,p)=>(CBY.get(cls)||[]).find(r=>r[1]===dow&&r[2]===p);
+function itemHitsClass(i,cls,dow,p){
+  if(i.c===cls) return true;
+  const r=crowAt(cls,dow,p);   // วิชาเลือก/รวมห้อง: จับคู่ด้วยรหัสวิชา + ครูในคาบนั้น
+  return !!(r&&i.code&&r[3]===i.code&&String(r[5]).includes(i.a));
+}
+function classEvents(cls){
+  const ev=[];const add=(d,p,o)=>ev.push(Object.assign({d,p},o));
+  itemsInWeek().forEach(i=>{
+    if(!itemHitsClass(i,cls,dowOf(i.d),i.p)) return;
+    const pend=!!(i.st&&i.st!=="สมบูรณ์");
+    const base={code:i.code,s:i.s,st:i.st,pend};
+    if(isWait(i)){add(i.d,i.p,{...base,pend:false,kind:"wait",flag:"รอจัดสอนแทน",t:firstName(i.a),info:`${i.code||""} ${i.s} · ครู${shortName(i.a)} · ${i.st||"ยังไม่ได้จัดผู้สอนแทน"}`});return;}
+    if(i.m==="sub") add(i.d,i.p,{...base,kind:"in",flag:"สอนแทน",t:firstName(i.by),info:`สอนแทน · ${i.code||""} ${i.s} · ครู${shortName(i.by)} สอนแทนครู${shortName(i.a)}`});
+    else if(i.m==="none") add(i.d,i.p,{...base,kind:"out",flag:"ครูร่วมดูแล",t:firstName(i.a),info:`${i.ml||"ไม่ต้องจัด/ครูร่วมดูแล"} · ${i.code||""} ${i.s} · ครู${shortName(i.a)}`});
+    else if(i.m==="swapF"){
+      add(i.d,i.p,{...base,kind:"out",flag:"ย้ายออก",s:"ว่าง",code:"",t:"",info:`ย้ายออก · ${i.code||""} ${i.s} ย้ายไป ${fmtD(i.sd)} คาบ ${i.sp}`});
+      add(i.sd,i.sp,{...base,kind:"in",flag:"ย้ายมา",t:firstName(i.a),info:`ย้ายมา · ${i.code||""} ${i.s} · ครู${shortName(i.a)} · ย้ายมาจาก ${fmtD(i.d)} คาบ ${i.p}`});
+    } else if(i.m==="swapT"){
+      add(i.d,i.p,{...base,kind:"in",flag:"สลับคาบ",code:i.sc||"",s:i.ss||"",t:firstName(i.sw),info:`สลับคาบ · ${i.sc||""} ${i.ss||""} · ครู${shortName(i.sw)} · สลับกับ ${fmtD(i.sd)} คาบ ${i.sp}`});
+      add(i.sd,i.sp,{...base,kind:"in",flag:"สลับคาบ",t:firstName(i.a),info:`สลับคาบ · ${i.code||""} ${i.s} · ครู${shortName(i.a)} · สลับกับ ${fmtD(i.d)} คาบ ${i.p}`});
+    }
+  });
+  return ev;
+}
+function classCell(cls,dow,p,di,ev){
+  const ca=classAwayAt(cls,di,p);
+  const r=crowAt(cls,dow,p);
+  const info=x=>` data-info="${esc(`${fmtD(di)} ${p===0?"HR":"คาบ "+p} ${(DATA.times||[])[p]||""} · ${x}`)}"`;
+  if(ca) return `<div class="slot caway clickable"${info(`ห้องไม่อยู่ · ${ca.note||""}`)}><span class="flag" style="margin:0 0 2px">ห้องไม่อยู่</span><span class="s">ไม่อยู่</span><span class="t">${esc(ca.note||"")}</span></div>`;
+  const list=ev.filter(e=>e.d===di&&e.p===p);
+  const e=list.find(x=>x.kind==="in")||list.find(x=>x.kind==="wait")||list[0];
+  if(e){
+    const cls2={in:"cover",out:"out",wait:"wait"}[e.kind];
+    return `<div class="slot ${cls2}${e.pend?" is-pend":""} clickable"${info(e.info)}><span class="flag" style="margin:0 0 2px">${esc(e.flag)}</span><span class="s">${esc(e.code||e.s)}</span><span class="t">${esc(e.code?e.s:"")}${e.t?(e.code?" · ":"")+esc(e.t):""}</span>${e.pend?`<span class="pend">${esc(e.st)}</span>`:""}</div>`;
+  }
+  if(!r) return "";
+  if(r[3]==="พักกลางวัน") return `<div class="slot lunch">พัก</div>`;
+  if(/^(ห้องสมุด|ห้องอินเทอร์เน็ต)$/.test(r[3])) return `<div class="slot free clickable"${info(`คาบว่าง · ${r[4]}`)}><span class="s">${esc(r[4])}</span><span class="t">คาบค้นคว้า</span></div>`;
+  const meet=/^(HR|ชุมนุม|ลูกเสือ|MEET|PLC)/i.test(r[3]);
+  return `<div class="slot ${meet?"meet":"own"} clickable"${info(`${r[3]} ${r[4]} · ${String(r[5]||"").split(/\s*;\s*/).map(x=>"ครู"+shortName(x)).join(", ")||"–"} · ${r[6]||""}`)}><span class="s">${esc(r[3]==="HR"?"โฮมรูม":r[3])}</span><span class="t">${esc(r[3]==="HR"?teacherShort(r[5]):r[4])}</span>${r[3]!=="HR"&&r[5]?`<span class="cd">${esc(teacherShort(r[5]))}</span>`:""}</div>`;
 }
 function classAwayAt(cls,d,p){
   return (DATA.classAway||[]).find(a=>a.d===d&&a.cls.includes(cls)&&(!a.ps||!a.ps.length||a.ps.includes(p)));
@@ -902,11 +1011,22 @@ function renderTT(){
     <div class="stat"><b>${mine.length-teach}</b><span>โฮมรูม / ประชุม / กิจกรรม</span></div>
     <div class="stat green"><b>${covers}</b><span>คาบสอนแทน / สลับมาสัปดาห์นี้</span></div>
     <div class="stat red"><b>${aways+gone}</b><span>${gone?`มีผู้สอนแทน/ย้ายออก ${aways} · นักเรียนไม่อยู่ ${gone}`:"คาบที่มีผู้สอนแทน / ย้ายออก"}</span></div>`:"";
-  if(!valid){
+  document.getElementById("timetable").dataset.mode=MODE;
+  if(MODE==="class"){
+    if(!CBY.has(CLS)){$("#gridWrap").innerHTML=`<div class="tt-empty"><b>ยังไม่มีข้อมูลตารางเรียนรายห้อง</b>รอข้อมูลจากระบบจัดสอนแทน</div>`;$("#dayList").innerHTML="";}
+    else{const cev=classEvents(CLS);const g=buildGrid((dow,p,di)=>classCell(CLS,dow,p,di,cev),"ไม่มีคาบเรียน");$("#gridWrap").innerHTML=g.h;$("#dayList").innerHTML=g.m;}
+  } else if(!valid){
     const def=prefs.def();
     const msg=`<div class="firstrun"><b>${def?"เลือกครูเพื่อดูตารางสอน":"ยังไม่ได้ตั้งครูประจำเครื่องนี้"}</b><p>หน้านี้ไม่มีการลงชื่อเข้าใช้ เลือกชื่อของท่านครั้งเดียว แล้วติ๊ก “จำเป็นค่าเริ่มต้น” ครั้งต่อไปที่เปิดจากเครื่องนี้จะเห็นตารางสอนของท่านทันที</p><button class="btn primary" type="button" data-open-picker>เลือกชื่อของฉัน</button></div>`;
     $("#gridWrap").innerHTML=msg;$("#dayList").innerHTML=`<div class="dcard">${msg}</div>`;
   } else {
+    const g=buildGrid((dow,p,di)=>cellFor(t,dow,p,di,ev),"ไม่มีคาบสอน");$("#gridWrap").innerHTML=g.h;$("#dayList").innerHTML=g.m;
+  }
+  renderSchoolLists(dates,items,w,valid,t);
+}
+function buildGrid(cellFn,emptyTxt){
+  const dates=weekDates();
+  {
     const P=[0,1,2,3,4,5,6,7,8,9];const T=DATA.times||[];
     let h=`<table class="tt"><thead><tr><th style="width:96px">วัน</th>${P.map(p=>`<th${p===0?' class="hr"':""}><b>${p===0?"HR":"คาบ "+p}</b>${T[p]?esc(T[p].replace(" น.","")):""}</th>`).join("")}</tr></thead><tbody>`;
     let m="";
@@ -916,25 +1036,37 @@ function renderTT(){
       h+=`<tr class="${today?"is-today":""}${hol||outside?" holrow":""}"><th scope="row">${TH_D[d.getDay()]}<small>${thShort(d)}${today?" · วันนี้":""}</small></th>`;
       if(hol||outside){h+=`<td colspan="${P.length}" class="off">${hol?"วันหยุด · "+esc(hol):"นอกภาคเรียน"}</td></tr>`;
         m+=`<div class="dcard"><h4><span>${TH_D[d.getDay()]} ${thShort(d)}</span><span>${hol?esc(hol):"นอกภาคเรียน"}</span></h4></div>`;return;}
-      const cells=P.map(p=>cellFor(t,dow,p,di,ev));
+      const cells=P.map(p=>cellFn(dow,p,di));
       h+=cells.map((c,j)=>`<td${j===0?' class="hr"':""}>${c}</td>`).join("")+"</tr>";
       const li=cells.map((c,j)=>c?`<li><span class="p">${j===0?"HR":"คาบ "+j}<br><small>${T[j]?esc(T[j].replace(" น.","")):""}</small></span>${c}</li>`:"").join("");
-      m+=`<div class="dcard${today?" is-today":""}"><h4><span>${TH_D[d.getDay()]} ${thShort(d)}</span><span>${today?"วันนี้":""}</span></h4><ul>${li||'<li><span class="p"></span><span style="color:var(--muted);padding:6px 0">ไม่มีคาบสอน</span></li>'}</ul></div>`;
+      m+=`<div class="dcard${today?" is-today":""}"><h4><span>${TH_D[d.getDay()]} ${thShort(d)}</span><span>${today?"วันนี้":""}</span></h4><ul>${li||'<li><span class="p"></span><span style="color:var(--muted);padding:6px 0">${emptyTxt}</span></li>'}</ul></div>`;
     });
-    $("#gridWrap").innerHTML=h+"</tbody></table>";
-    $("#dayList").innerHTML=m;
+    return {h:h+"</tbody></table>",m};
   }
+}
+function renderSchoolLists(dates,items,w,valid,t){
   // รายการจัดสอนแทนทั้งโรงเรียน (ไม่แสดงสาเหตุ/ประเภทการลา)
   const who=i=>i.m==="sub"?shortName(i.by||"–"):i.m==="swapT"?`${shortName(i.sw)} (สลับกับ ${fmtD(i.sd)} คาบ ${i.sp})`:i.m==="swapF"?`ย้ายไป ${fmtD(i.sd)} คาบ ${i.sp}`:"–";
-  const rel=i=>valid&&[i.a,i.by,i.sw].includes(t);
+  const rel=i=>MODE==="class"?itemHitsClass(i,CLS,dowOf(i.d),i.p):(valid&&[i.a,i.by,i.sw].includes(t));
   const caW=(DATA.classAway||[]).filter(a=>a.d>=iso(dates[0])&&a.d<=iso(dates[4]));
   $("#caWrap").innerHTML=caW.length?`<h3>ห้องเรียนที่นักเรียนไม่อยู่ สัปดาห์ที่ ${w}</h3><ul class="ca-list">${caW.map(a=>`<li><span class="ca-d">${esc(fmtD(a.d))}</span><span class="ca-c">${a.cls.map(c=>`<b>${esc(c)}</b>`).join("")}</span><span class="ca-p">${a.ps&&a.ps.length?"คาบ "+a.ps.join(", "):"ทั้งวัน"}</span><span class="ca-n">${esc(a.note)}</span></li>`).join("")}</ul>`:"";
   $("#subsTitle").textContent=`การจัดสอนแทนทั้งโรงเรียน สัปดาห์ที่ ${w} (${items.length} คาบ)`;
   $("#subsWrap").innerHTML = items.length?`<table class="subs"><thead><tr><th>วัน</th><th>คาบ</th><th>รายวิชา / ห้อง</th><th>ครูประจำวิชา</th><th>วิธีจัด</th><th>ผู้สอนแทน / รายละเอียด</th><th>สถานะ</th></tr></thead><tbody>${
-    items.map((i,k)=>`<tr class="${rel(i)?"mine":""}" ${k>=10&&!showAll?"hidden":""}><td class="num">${esc(fmtD(i.d))}</td><td class="num">${i.p}</td><td>${esc(i.s)}<br><span style="color:var(--muted)">${esc(i.c)}</span></td><td>${esc(shortName(i.a))}</td><td>${esc(i.ml||"")}</td><td><b>${esc(who(i))}</b></td><td><span class="st ${i.st==="สมบูรณ์"?"ok":"wait"}">${esc(i.st||"")}</span></td></tr>`).join("")
+    items.map((i,k)=>`<tr class="${rel(i)?"mine":""}" ${k>=10&&!showAll?"hidden":""}><td class="num">${esc(fmtD(i.d))}</td><td class="num">${i.p}</td><td>${esc(i.s)}<br><span style="color:var(--muted)">${esc(i.c)}</span></td><td>${esc(shortName(i.a))}</td><td>${esc(i.ml||"")}</td><td><b>${esc(who(i))}</b></td><td><span class="st ${i.st==="สมบูรณ์"?"ok":isWait(i)?"bad":"wait"}">${esc(i.st||"")}</span></td></tr>`).join("")
   }</tbody></table>${items.length>10?`<div style="padding:10px 12px;border-top:1px solid var(--line)"><button class="btn" id="moreSubs" type="button">${showAll?"แสดงน้อยลง":"แสดงทั้งหมด "+items.length+" คาบ"}</button></div>`:""}`:`<div class="tt-empty"><b>ยังไม่มีการจัดสอนแทนในสัปดาห์นี้</b>เมื่อมีการบันทึกในระบบจัดสอนแทน รายการจะแสดงที่นี่</div>`;
 }
-function setWeek(d){weekMon=mondayOf(d);showAll=false;renderTT()}
+function setWeek(d){weekMon=mondayOf(d);showAll=false;$("#ttInfo").hidden=true;renderTT()}
+function setMode(m){
+  MODE=m==="class"?"class":"teacher";store.set("kjst.ttmode",MODE);
+  document.querySelectorAll(".tt-tabs [data-mode]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.mode===MODE)));
+  $("#ttInfo").hidden=true;renderTT();
+}
+document.addEventListener("click",e=>{
+  const tab=e.target.closest(".tt-tabs [data-mode]"); if(tab){setMode(tab.dataset.mode);return;}
+  const cb=e.target.closest("[data-cls]"); if(cb){CLS=cb.dataset.cls;store.set("kjst.class",CLS);renderClsBar();$("#ttInfo").hidden=true;renderTT();return;}
+  const sl=e.target.closest(".slot[data-info]"); if(sl){$("#ttInfo").innerHTML=`<b>${esc(MODE==="class"?CLS:shortName(CUR))}</b><span>${esc(sl.dataset.info)}</span><button type="button" aria-label="ปิด" id="ttInfoX">×</button>`;$("#ttInfo").hidden=false;return;}
+  if(e.target.id==="ttInfoX") $("#ttInfo").hidden=true;
+});
 document.addEventListener("click",e=>{if(e.target.id==="moreSubs"){showAll=!showAll;renderTT()}});
 
 /* ===== boot ===== */
@@ -947,6 +1079,8 @@ weekMon=mondayOf(startWeek);
 (function(){const old=store.get("kjst.teacher");if(old&&!prefs.def())prefs.setDef(old);})();
 if(!prefs.def()&&"__DEFAULT_TEACHER__")prefs.setDef("__DEFAULT_TEACHER__");
 CUR=prefs.def();
+MODE=store.get("kjst.ttmode")||(CUR?"teacher":"class");
+document.querySelectorAll(".tt-tabs [data-mode]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.mode===MODE)));
 $("#pq").addEventListener("input",renderPicker);
 $("#pq").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("#pkList [data-choose]");if(b)b.click()}if(e.key==="Escape")$("#picker").hidden=true});
 $("#prevW").addEventListener("click",()=>setWeek(addDays(weekMon,-7)));

@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ตารางเรียน-ตารางสอน · KJST</title>
+<meta name="description" content="ตารางเรียนรายห้องและตารางสอนครูรายสัปดาห์ รวมการจัดสอนแทนล่าสุด โรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี">
+<link rel="icon" href="__LOGO__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap">
+<style>
+/* Layout: slim navy bar → controls (mode · who · week) → change summary → 5×9 week grid (day tabs on phones) → detail panel */
+:root{
+  --navy:#1E3A8A; --navy-deep:#14275E; --blue:#2563EB; --gold:#F59E0B; --btn:#1E3A8A;
+  --bg:#F3F5FB; --surface:#FFFFFF; --surface-2:#EEF2FB; --ink:#16203A; --muted:#5B6683; --line:#DCE2F0;
+  --c-norm:#F4F7FE; --c-act:#F1EFFA; --c-lunch:#FFF6E0; --c-lunch-ink:#B45309;
+  --chg:#F59E0B; --chg-soft:#FFF4DC; --chg-ink:#92400E;
+  --wait:#DC2626; --wait-soft:#FEE2E2;
+  --away:#0284C7; --away-soft:#E0F2FE;
+  --out:#64748B; --ok:#059669;
+  --f-display:"Prompt","Sarabun",system-ui,sans-serif; --f-body:"Sarabun","Prompt",system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(20,39,94,.06),0 8px 22px -12px rgba(20,39,94,.25);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --navy:#93B0FF; --navy-deep:#0C1638; --blue:#7FA3FF; --gold:#FBBF24; --btn:#2563EB;
+  --bg:#0A1022; --surface:#111A33; --surface-2:#16213F; --ink:#E6EBF8; --muted:#9AA6C6; --line:#24304F;
+  --c-norm:#15203D; --c-act:#1D1B38; --c-lunch:#2E2610; --c-lunch-ink:#FBBF24;
+  --chg:#FBBF24; --chg-soft:#3A2C0B; --chg-ink:#FCD34D;
+  --wait:#F87171; --wait-soft:#3A1515; --away:#38BDF8; --away-soft:#0C2A3D; --out:#94A3B8; --ok:#34D399;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --navy:#93B0FF; --navy-deep:#0C1638; --blue:#7FA3FF; --gold:#FBBF24; --btn:#2563EB;
+  --bg:#0A1022; --surface:#111A33; --surface-2:#16213F; --ink:#E6EBF8; --muted:#9AA6C6; --line:#24304F;
+  --c-norm:#15203D; --c-act:#1D1B38; --c-lunch:#2E2610; --c-lunch-ink:#FBBF24;
+  --chg:#FBBF24; --chg-soft:#3A2C0B; --chg-ink:#FCD34D;
+  --wait:#F87171; --wait-soft:#3A1515; --away:#38BDF8; --away-soft:#0C2A3D; --out:#94A3B8; --ok:#34D399;
+  color-scheme:dark;
+}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1400px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3}
+button{font:inherit}
+
+/* top bar */
+.top{background-color:#14275E;color:#fff;border-bottom:3px solid #F59E0B;
+  background-image:linear-gradient(180deg,rgba(30,58,138,.55),rgba(20,39,94,.92) 90%),repeating-linear-gradient(45deg,rgba(245,158,11,.10) 0 1px,transparent 1px 22px),repeating-linear-gradient(-45deg,rgba(245,158,11,.10) 0 1px,transparent 1px 22px)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.top img{width:36px;height:auto}
+.top .ttl{flex:1;min-width:0}
+.top .ttl small{display:block;color:#FCD34D;font-family:var(--f-display);font-size:.72rem;letter-spacing:.1em}
+.top h1{font-size:1.15rem;font-weight:600;color:#fff}
+.top a.back{font-family:var(--f-display);font-size:.88rem;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:9px;padding:6px 12px}
+.top a.back:hover{background:rgba(255,255,255,.1)}
+
+main{padding-block:16px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+main>*{min-width:0}
+
+/* controls */
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.tabs{display:flex;flex-direction:column;gap:4px;padding:5px}
+.tabs button{border:0;background:transparent;color:var(--muted);font-family:var(--f-display);font-weight:500;font-size:.95rem;border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;gap:9px;align-items:center;white-space:nowrap;text-align:left}
+.tabs button[aria-selected="true"]{background:var(--btn);color:#fff}
+.tabs button:not([aria-selected="true"]):hover{background:var(--surface-2);color:var(--ink)}
+.who{padding:10px 12px;display:grid;gap:8px;min-width:0}
+.who-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.who-head h2{font-size:1.45rem;font-weight:600;color:var(--navy)}
+.who-head span{color:var(--muted);font-size:.9rem}
+.grades{display:flex;gap:6px;flex-wrap:wrap}
+.grades button,.rooms button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--f-display);font-size:.88rem;border-radius:8px;padding:5px 11px;cursor:pointer;font-variant-numeric:tabular-nums}
+.grades button[aria-pressed="true"]{background:var(--surface-2);border-color:var(--navy);color:var(--navy);font-weight:600}
+.rooms{display:flex;gap:6px;flex-wrap:wrap}
+.rooms button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.grades button:hover,.rooms button:hover{border-color:var(--blue)}
+.tsearch{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:2px 10px;background:var(--bg);max-width:460px}
+.tsearch input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);padding:8px 0;font-size:.98rem}
+.tsearch input:focus{outline:none}
+.tsearch:focus-within{border-color:var(--blue)}
+.week{display:flex;align-items:center;gap:2px;padding:5px}
+.week button{border:0;background:transparent;color:var(--ink);border-radius:9px;padding:8px 11px;cursor:pointer;font-family:var(--f-display);font-size:.9rem}
+.week button:hover{background:var(--surface-2)}
+.week .lbl{text-align:center;padding:0 6px;min-width:170px;font-family:var(--f-display)}
+.week .lbl b{display:block;font-weight:600}
+.week .lbl small{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+
+/* change summary */
+.chg{padding:10px 14px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.chg .n{font-family:var(--f-display);font-weight:600}
+.chg .n b{font-size:1.25rem;color:var(--chg-ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 10px 3px 4px;font-size:.82rem;cursor:pointer;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.chip:hover{border-color:var(--blue)}
+.chip i{font-style:normal;font-family:var(--f-display);font-weight:600;font-size:.72rem;border-radius:99px;padding:1px 8px;color:#fff;background:var(--chg)}
+.chip i.k-wait{background:var(--wait)} .chip i.k-away{background:var(--away)} .chip i.k-out,.chip i.k-none{background:var(--out)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:14px;height:14px;border-radius:4px;border:1px solid var(--line);display:inline-block}
+
+/* grid */
+.gridbox{overflow-x:auto;padding:10px}
+table.wk{border-collapse:separate;border-spacing:6px;width:100%;min-width:1060px;table-layout:fixed}
+.wk thead th{font-family:var(--f-display);font-weight:500;color:var(--muted);font-size:.78rem;padding:0 0 2px;text-align:center;font-variant-numeric:tabular-nums}
+.wk thead th b{display:block;font-size:1.15rem;color:var(--navy);font-weight:700;line-height:1.2}
+.wk thead th.now b{color:var(--chg-ink)}
+.wk thead th:first-child{width:88px}
+.wk tbody th{font-family:var(--f-display);text-align:center;vertical-align:middle;border-radius:12px;padding:6px 4px}
+.wk tbody th b{display:block;font-size:1.1rem;color:var(--navy)}
+.wk tbody th small{display:block;color:var(--muted);font-size:.76rem;font-weight:400}
+.wk tbody th em{display:block;font-style:normal;font-size:.68rem;color:var(--muted);font-weight:400;margin-top:3px;line-height:1.3}
+.wk tbody tr.today th{background:var(--btn);color:#fff}
+.wk tbody tr.today th b,.wk tbody tr.today th small,.wk tbody tr.today th em{color:#fff}
+.wk td{vertical-align:top;padding:0;height:104px}
+.off td{height:46px}
+.offcell{height:100%;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--f-display);background:repeating-linear-gradient(45deg,transparent 0 7px,var(--surface-2) 7px 8px)}
+
+.cell{position:relative;height:100%;border-radius:12px;padding:8px 10px;background:var(--c-norm);display:flex;flex-direction:column;gap:1px;cursor:pointer;border:1.5px solid transparent;overflow:hidden;transition:box-shadow .15s,transform .15s}
+.cell:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.cell.sel{border-color:var(--navy)!important;box-shadow:0 0 0 2px var(--navy)}
+.cell .cd{font-family:var(--f-display);font-weight:600;font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.cell .sj{font-size:.8rem;color:var(--ink);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cell .tc{font-size:.78rem;color:var(--muted);margin-top:auto;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.empty{background:transparent;border:1.5px dashed var(--line);cursor:default}
+.cell.empty:hover{box-shadow:none;transform:none}
+.cell.act{background:var(--c-act)}
+.cell.lunch{background:var(--c-lunch);align-items:center;justify-content:center;cursor:default}
+.cell.lunch span{font-family:var(--f-display);font-weight:600;color:var(--c-lunch-ink);font-size:1.05rem}
+.cell.lunch:hover{box-shadow:none;transform:none}
+.cell.free{background:transparent;border:1.5px dashed var(--line)}
+.cell.free .cd{color:var(--muted);font-weight:500;font-size:.9rem}
+.tag{align-self:flex-start;font-family:var(--f-display);font-weight:600;font-size:.7rem;line-height:1;border-radius:99px;padding:4px 9px;margin-bottom:4px;color:#fff;background:var(--chg);white-space:nowrap}
+.cell.k-in{background:var(--chg-soft);border-color:var(--chg)}
+.cell.k-in .cd{color:var(--chg-ink)}
+.cell.k-out,.cell.k-none{background:transparent;border:1.5px dashed var(--out)}
+.cell.k-out .tag,.cell.k-none .tag{background:var(--out)}
+.cell.k-out .cd{color:var(--muted)}
+.cell.k-wait{background:var(--wait-soft);border-color:var(--wait)}
+.cell.k-wait .tag{background:var(--wait)}
+.cell.k-wait .cd{color:var(--wait)}
+.cell.k-away{background:var(--away-soft);border-color:var(--away)}
+.cell.k-away .tag{background:var(--away)}
+.cell.k-away .cd{color:var(--away)}
+.cell.pend{border-style:dashed;background-image:repeating-linear-gradient(135deg,transparent 0 9px,rgba(245,158,11,.10) 9px 18px)}
+.cell .was{font-size:.72rem;color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 70%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .pst{position:absolute;right:8px;top:8px;font-size:.66rem;font-family:var(--f-display);color:var(--chg-ink);background:var(--surface);border-radius:99px;padding:1px 7px;border:1px solid var(--chg)}
+.cell.now::after{content:"กำลังเรียน";position:absolute;right:6px;bottom:6px;font-size:.62rem;font-family:var(--f-display);background:var(--ok);color:#fff;border-radius:99px;padding:1px 6px}
+
+/* detail */
+.detail{padding:12px 16px;display:flex;gap:14px;align-items:flex-start;border-color:var(--navy)}
+.detail .dt{font-family:var(--f-display);font-weight:600;color:var(--navy);white-space:nowrap}
+.detail .dd{flex:1;min-width:0;display:grid;gap:3px}
+.detail .dd b{font-family:var(--f-display)}
+.detail .x{border:0;background:transparent;color:var(--muted);font-size:1.3rem;cursor:pointer;line-height:1}
+.src{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.82rem;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
+.dot.live{background:var(--ok)}
+.empty-state{padding:40px 16px;text-align:center;color:var(--muted)}
+.empty-state b{display:block;font-family:var(--f-display);color:var(--ink);font-size:1.05rem;margin-bottom:4px}
+
+/* phone: day tabs + list */
+.days{display:none;gap:6px;padding:8px 10px 0;overflow-x:auto}
+.days button{flex:1;min-width:56px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 4px;cursor:pointer;font-family:var(--f-display);color:var(--ink);line-height:1.2}
+.days button small{display:block;font-size:.72rem;color:var(--muted)}
+.days button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.days button[aria-pressed="true"] small{color:#E0E7FF}
+.days button.has::after{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--chg);margin:3px auto 0}
+.dlist{display:none;padding:10px;gap:8px}
+.dlist .row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:stretch}
+.dlist .pn{font-family:var(--f-display);text-align:center;padding-top:6px}
+.dlist .pn b{display:block;font-size:1.1rem;color:var(--navy);line-height:1.1}
+.dlist .pn small{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.dlist .cell{min-height:64px}
+
+@media (max-width:980px){.ctl{grid-template-columns:1fr}.tabs{flex-direction:row}.tabs button{flex:1;justify-content:center}.week{justify-content:space-between}}
+@media (max-width:760px){
+  .gridbox{display:none}.days{display:flex}.dlist{display:grid}
+  .who-head h2{font-size:1.25rem}
+  .top h1{font-size:1rem}
+  .week .lbl{min-width:0;flex:1}
+  .chg{flex-direction:column;align-items:stretch;gap:8px}
+  .chg>*{min-width:0;max-width:100%}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .chip{white-space:nowrap;flex:none}
+  .top .ttl small{display:none}
+  .top img{width:30px}
+  .top a.back{padding:5px 9px;font-size:.8rem}
+  .detail{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:var(--shadow)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <img src="__LOGO__" alt="ตราโรงเรียนกาญจนาภิเษกวิทยาลัย สุราษฎร์ธานี" width="36" height="52">
+    <div class="ttl"><small>KJST PORTAL · ภาคเรียนที่ 2/2569</small><h1>ตารางเรียน-ตารางสอน รายสัปดาห์</h1></div>
+    <a class="back" href="./">← กลับหน้า Portal</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="ctl" aria-label="ตัวเลือกตาราง">
+    <div class="card tabs" role="tablist" aria-label="มุมมอง">
+      <button type="button" role="tab" data-mode="class" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M9 9v11M15 9v11" stroke="currentColor" stroke-width="2"/></svg>ตารางเรียนรายห้อง</button>
+      <button type="button" role="tab" data-mode="teacher" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c.8-4.3 4-6.5 8-6.5s7.2 2.2 8 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ตารางสอนครู</button>
+    </div>
+    <div class="card who" id="who"></div>
+    <div class="card week" role="group" aria-label="เลือกสัปดาห์">
+      <button type="button" id="prevW" aria-label="สัปดาห์ก่อน">‹</button>
+      <div class="lbl" id="weekLbl">–</div>
+      <button type="button" id="nextW" aria-label="สัปดาห์ถัดไป">›</button>
+      <button type="button" id="thisW">สัปดาห์นี้</button>
+    </div>
+  </section>
+
+  <section class="card chg" id="chg" aria-live="polite"></section>
+  <section class="card detail" id="detail" hidden></section>
+
+  <section class="card" aria-label="ตารางรายสัปดาห์">
+    <div class="gridbox" id="grid"></div>
+    <div class="days" id="days" role="group" aria-label="เลือกวัน"></div>
+    <div class="dlist" id="dlist"></div>
+  </section>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-norm)"></i>คาบปกติ</span>
+    <span><i class="sw" style="background:var(--chg-soft);border-color:var(--chg)"></i>สอนแทน · ย้ายมา · สลับคาบ</span>
+    <span><i class="sw" style="border:1.5px dashed var(--out)"></i>ย้ายออก · ไม่ต้องจัด/ครูร่วมดูแล</span>
+    <span><i class="sw" style="background:var(--wait-soft);border-color:var(--wait)"></i>รอจัดสอนแทน</span>
+    <span><i class="sw" style="background:var(--away-soft);border-color:var(--away)"></i>ห้อง/นักเรียนไม่อยู่</span>
+    <span><i class="sw" style="border:1.5px dashed var(--chg)"></i>กรอบเส้นประ = รอรับทราบ/รอเห็นชอบ</span>
+    <span><i class="sw" style="background:var(--c-lunch)"></i>พักกลางวัน</span>
+  </div>
+  <div class="src"><i class="dot" id="srcDot"></i><span id="srcTxt">กำลังโหลดข้อมูล…</span></div>
+</main>
+
+<script>
+const CONFIG = { API_URL: "__API_URL__", SNAPSHOT_URL: "data/timetable.json" };
+const SEM = {start:"2026-10-28", end:"2027-03-02", weekOneMonday:"2026-10-26"};
+const HOLMAP = {"2026-12-07":"ชดเชยวันพ่อแห่งชาติ","2026-12-10":"วันรัฐธรรมนูญ","2026-12-31":"วันสิ้นปี","2027-01-01":"วันขึ้นปีใหม่","2027-02-22":"ชดเชยวันมาฆบูชา"};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parseISO=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const TH_M=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const TH_D=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
+const TH_DS=["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."];
+const thShort=d=>`${d.getDate()} ${TH_M[d.getMonth()]}`;
+const fmtD=x=>{const d=parseISO(x);return `${TH_DS[d.getDay()]} ${thShort(d)}`};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const shortName=n=>String(n||"").replace(/^(นางสาว|นาง|นาย|ว่าที่ร้อยตรี|ว่าที่ ร\.ต\.|สิบเอก|ส\.อ\.|Mr\.|Mrs\.|Ms\.|MR\.)\s*/,"");
+const firstName=n=>shortName(n).split(/\s+/)[0]||"";
+const tList=s=>String(s||"").split(/\s*;\s*/).filter(Boolean);
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const mondayOf=d=>addDays(d,-((d.getDay()+6)%7));
+const dowOf=s=>{const g=parseISO(s).getDay();return g===0?7:g};
+const semWeek=mon=>Math.floor((mon-parseISO(SEM.weekOneMonday))/(7*864e5))+1;
+const P=[1,2,3,4,5,6,7,8,9];
+
+/* ---------- state ---------- */
+let D=null, MODE="class", CLS="", TCH="", GRADE="", weekMon=null, DAYSEL=null, SEL=null;
+let TBY=new Map(), CBY=new Map(), CLASSES=[], TEACHERS=[];
+const WAIT_ST=["ต้องจัดใหม่","ส่งกลับแก้ไข","รอจัด","รอจัดสอนแทน"];
+const isWait=i=>WAIT_ST.includes(i.st)||i.ack==="declined"||(i.m==="sub"&&!i.by)||(i.m==="swapT"&&!i.sw)||(i.m==="swapF"&&!i.sd);
+const isPend=i=>!!(i.st&&i.st!=="สมบูรณ์"&&!isWait(i));
+const isAct=code=>/^(HR|ชุมนุม|ลูกเสือ|MEET|PLC|ประชุม|IS$)/i.test(code||"");
+const isFree=code=>/^(ห้องสมุด|ห้องอินเทอร์เน็ต)$/.test(code||"");
+
+function loadData(d,src){
+  D=d; TEACHERS=d.teachers||[]; CLASSES=d.classes||[];
+  TBY=new Map(); (d.rows||[]).forEach(r=>{const t=TEACHERS[r[0]];(TBY.get(t)||TBY.set(t,[]).get(t)).push(r)});
+  CBY=new Map(); (d.crow||[]).forEach(r=>{const c=CLASSES[r[0]];(CBY.get(c)||CBY.set(c,[]).get(c)).push(r)});
+  if(!CBY.has(CLS)) CLS=CLASSES[0]||"";
+  GRADE=(CLS.match(/^ม\.\d/)||[""])[0];
+  const up=new Date(d.updated);
+  $("#srcDot").className="dot"+(src==="live"?" live":"");
+  $("#srcTxt").textContent=(src==="live"?"ข้อมูลสดจากระบบจัดสอนแทน":"ข้อมูลชุดล่าสุดจากระบบจัดสอนแทน")+` · อัปเดต ${up.toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"})} · แสดงการจัดสอนแทนทุกสถานะ ยกเว้นที่ยกเลิก`;
+  render();
+}
+
+/* ---------- slot lookup ---------- */
+const tRow=(t,dow,p)=>(TBY.get(t)||[]).find(r=>r[1]===dow&&r[2]===p);       // [ti,dow,p,code,subj,class]
+const cRow=(c,dow,p)=>(CBY.get(c)||[]).find(r=>r[1]===dow&&r[2]===p);       // [ci,dow,p,code,subj,teachers,room]
+function hitsClass(i,c,dow,p){
+  if(i.c===c) return true;
+  const r=cRow(c,dow,p);
+  return !!(r&&i.code&&r[3]===i.code&&String(r[5]).includes(i.a));
+}
+function weekItems(){
+  const a=iso(weekMon),b=iso(addDays(weekMon,4));
+  return (D.items||[]).filter(i=>(i.d>=a&&i.d<=b)||(i.sd&&i.sd>=a&&i.sd<=b));
+}
+
+/* ---------- events: what changed in a slot, for the chosen class/teacher ---------- */
+function eventsFor(){
+  const ev=[];const add=(d,p,o)=>ev.push(Object.assign({d,p},o));
+  const T=t=>"ครู"+shortName(t), TF=t=>"ครู"+firstName(t);
+  weekItems().forEach(i=>{
+    const pend=isPend(i), st=i.st||"";
+    const base={pend,st};
+    if(MODE==="class"){
+      if(!hitsClass(i,CLS,dowOf(i.d),i.p)) return;
+      if(isWait(i)){add(i.d,i.p,{...base,pend:false,k:"wait",tag:"รอจัดสอนแทน",cd:i.code,sj:i.s,tc:TF(i.a),was:"",why:`${st||"ยังไม่ได้จัดผู้สอนแทน"}`});return;}
+      if(i.m==="sub") add(i.d,i.p,{...base,k:"in",tag:"สอนแทน",cd:i.code,sj:i.s,tc:TF(i.by),was:TF(i.a),why:`${T(i.by)} สอนแทน ${T(i.a)}`});
+      else if(i.m==="none") add(i.d,i.p,{...base,k:"none",tag:"ครูร่วมดูแล",cd:i.code,sj:i.s,tc:TF(i.a),was:"",why:i.ml||"ไม่ต้องจัด/ครูร่วมดูแล"});
+      else if(i.m==="swapF"){
+        add(i.d,i.p,{...base,k:"out",tag:"ย้ายออก",cd:"ว่าง",sj:"",tc:`ย้ายไป ${fmtD(i.sd)} คาบ ${i.sp}`,was:`${i.code} ${TF(i.a)}`,why:`${i.code} ${i.s} (${T(i.a)}) ย้ายไป ${fmtD(i.sd)} คาบ ${i.sp}`});
+        add(i.sd,i.sp,{...base,k:"in",tag:"ย้ายมา",cd:i.code,sj:i.s,tc:TF(i.a),was:"",why:`ย้ายมาจาก ${fmtD(i.d)} คาบ ${i.p}`});
+      } else if(i.m==="swapT"){
+        add(i.d,i.p,{...base,k:"in",tag:"สลับคาบ",cd:i.sc||"",sj:i.ss||"",tc:TF(i.sw),was:`${i.code} ${TF(i.a)}`,why:`${T(i.sw)} สลับมาสอน (แลกกับ ${fmtD(i.sd)} คาบ ${i.sp})`});
+        add(i.sd,i.sp,{...base,k:"in",tag:"สลับคาบ",cd:i.code,sj:i.s,tc:TF(i.a),was:`${i.sc||""} ${TF(i.sw)}`,why:`${T(i.a)} สลับมาสอน (แลกกับ ${fmtD(i.d)} คาบ ${i.p})`});
+      }
+    } else {
+      const me=TCH;
+      if(isWait(i)){ if(i.a===me) add(i.d,i.p,{...base,pend:false,k:"wait",tag:"รอจัดสอนแทน",cd:i.code,sj:i.s,tc:i.c,was:"",why:st||"ยังไม่ได้จัดผู้สอนแทน"}); return; }
+      if(i.m==="sub"){
+        if(i.a===me) add(i.d,i.p,{...base,k:"out",tag:"มีผู้สอนแทน",cd:i.code,sj:i.s,tc:`${TF(i.by)} สอนแทน`,was:"",why:`${i.c} · ${T(i.by)} สอนแทน`});
+        if(i.by===me) add(i.d,i.p,{...base,k:"in",tag:"สอนแทน",cd:i.code,sj:i.s,tc:i.c,was:"",why:`สอนแทน ${T(i.a)} · ห้อง ${i.c}`});
+      } else if(i.m==="none"){
+        if(i.a===me) add(i.d,i.p,{...base,k:"none",tag:"ไม่ต้องจัด",cd:i.code,sj:i.s,tc:i.c,was:"",why:i.ml||"ไม่ต้องจัด/ครูร่วมดูแล"});
+      } else if(i.m==="swapF"){
+        if(i.a===me){
+          add(i.d,i.p,{...base,k:"out",tag:"ย้ายออก",cd:i.code,sj:i.s,tc:`ย้ายไป ${fmtD(i.sd)} คาบ ${i.sp}`,was:"",why:`${i.c} ย้ายไป ${fmtD(i.sd)} คาบ ${i.sp}`});
+          add(i.sd,i.sp,{...base,k:"in",tag:"ย้ายมา",cd:i.code,sj:i.s,tc:i.c,was:"",why:`ย้ายมาจาก ${fmtD(i.d)} คาบ ${i.p}`});
+        }
+      } else if(i.m==="swapT"){
+        const o=tRow(i.sw,dowOf(i.sd),i.sp);const oc=o?o[5]:"";
+        if(i.a===me){
+          add(i.d,i.p,{...base,k:"out",tag:"สลับคาบ",cd:i.code,sj:i.s,tc:`${TF(i.sw)} สอนแทน`,was:"",why:`${i.c} · ${T(i.sw)} สอน · แลกกับ ${fmtD(i.sd)} คาบ ${i.sp}`});
+          add(i.sd,i.sp,{...base,k:"in",tag:"สลับคาบ",cd:i.sc||"",sj:i.ss||"",tc:oc,was:"",why:`สอนแทน ${T(i.sw)} · แลกกับ ${fmtD(i.d)} คาบ ${i.p}`});
+        }
+        if(i.sw===me){
+          add(i.d,i.p,{...base,k:"in",tag:"สลับคาบ",cd:i.code,sj:i.s,tc:i.c,was:"",why:`สอนแทน ${T(i.a)} · แลกกับ ${fmtD(i.sd)} คาบ ${i.sp}`});
+          add(i.sd,i.sp,{...base,k:"out",tag:"สลับคาบ",cd:i.sc||"",sj:i.ss||"",tc:`${TF(i.a)} สอนแทน`,was:"",why:`${oc} · ${T(i.a)} สอน · แลกกับ ${fmtD(i.d)} คาบ ${i.p}`});
+        }
+      }
+    }
+  });
+  // ห้อง/นักเรียนไม่อยู่
+  const dates=[0,1,2,3,4].map(n=>iso(addDays(weekMon,n)));
+  (D.classAway||[]).forEach(a=>{
+    if(!dates.includes(a.d)) return;
+    P.forEach(p=>{
+      if(a.ps&&a.ps.length&&!a.ps.includes(p)) return;
+      if(MODE==="class"){ const cr=cRow(CLS,dowOf(a.d),p); if(a.cls.includes(CLS)&&!(cr&&cr[3]==="พักกลางวัน")) add(a.d,p,{k:"away",tag:"ห้องไม่อยู่",cd:"ไม่อยู่",sj:a.note||"",tc:"",was:"",why:a.note||"",top:true}); }
+      else { const r=tRow(TCH,dowOf(a.d),p); if(r&&a.cls.includes(r[5])) add(a.d,p,{k:"away",tag:"นักเรียนไม่อยู่",cd:r[3],sj:r[4],tc:r[5],was:"",why:a.note||"",top:true}); }
+    });
+  });
+  return ev.filter(e=>dates.includes(e.d));
+}
+const pickEv=(ev,d,p)=>{const l=ev.filter(e=>e.d===d&&e.p===p);return l.find(e=>e.top)||l.find(e=>e.k==="in")||l.find(e=>e.k==="wait")||l[0]};
+
+/* ---------- cell ---------- */
+function nowPeriod(){
+  const T=D.times||[];const n=new Date();const m=n.getHours()*60+n.getMinutes();
+  for(let p=1;p<T.length;p++){const x=(T[p]||"").match(/(\d+)\.(\d+)-(\d+)\.(\d+)/);if(x&&m>=+x[1]*60+ +x[2]&&m<+x[3]*60+ +x[4])return p;}
+  return -1;
+}
+function cellHTML(di,p,ev,nowP){
+  const dow=dowOf(di), key=`${di}|${p}`, e=pickEv(ev,di,p);
+  const now=(di===iso(TODAY)&&p===nowP)?" now":"", sel=SEL===key?" sel":"";
+  if(e){
+    return `<div class="cell k-${e.k}${e.pend?" pend":""}${now}${sel}" data-k="${key}" tabindex="0">
+      <span class="tag">${esc(e.tag)}</span>${e.pend?`<span class="pst">${esc(e.st)}</span>`:""}
+      <span class="cd">${esc(e.cd||e.sj)}</span>${e.cd&&e.sj?`<span class="sj">${esc(e.sj)}</span>`:""}
+      ${e.was?`<span class="was">เดิม ${esc(e.was)}</span>`:""}<span class="tc">${esc(e.tc)}</span></div>`;
+  }
+  if(MODE==="class"){
+    const r=cRow(CLS,dow,p);
+    if(!r) return `<div class="cell empty"></div>`;
+    if(r[3]==="พักกลางวัน") return `<div class="cell lunch"><span>พัก</span></div>`;
+    if(isFree(r[3])) return `<div class="cell free${now}${sel}" data-k="${key}" tabindex="0"><span class="cd">${esc(r[4])}</span><span class="tc">คาบค้นคว้า</span></div>`;
+    const ts=tList(r[5]).map(firstName).join(", ");
+    return `<div class="cell${isAct(r[3])?" act":""}${now}${sel}" data-k="${key}" tabindex="0"><span class="cd">${esc(r[3])}</span><span class="sj">${esc(r[4])}</span><span class="tc">${esc(ts||r[6]||"")}</span></div>`;
+  }
+  const r=tRow(TCH,dow,p);
+  if(!r) return `<div class="cell empty"></div>`;
+  return `<div class="cell${isAct(r[3])||isAct(r[4])?" act":""}${now}${sel}" data-k="${key}" tabindex="0"><span class="cd">${esc(r[3]||r[4])}</span><span class="sj">${esc(r[3]?r[4]:"")}</span><span class="tc">${esc(r[5])}</span></div>`;
+}
+function hrNote(dow){
+  if(MODE==="class"){const r=cRow(CLS,dow,0);return r?`HR ${tList(r[5]).map(firstName).join(", ")}`:""}
+  const r=tRow(TCH,dow,0);return r?`HR ${r[5]}`:"";
+}
+
+/* ---------- render ---------- */
+function renderWho(){
+  if(MODE==="class"){
+    const grades=[...new Set(CLASSES.map(c=>(c.match(/^ม\.\d/)||["อื่นๆ"])[0]))];
+    if(!GRADE) GRADE=grades[0]||"";
+    const rooms=CLASSES.filter(c=>c.startsWith(GRADE+"/"));
+    $("#who").innerHTML=`<div class="who-head"><h2>${esc(CLS||"เลือกห้อง")}</h2><span>ตารางเรียนรายห้อง · รวมการจัดสอนแทน</span></div>
+      <div class="grades" role="group" aria-label="ระดับชั้น">${grades.map(g=>`<button type="button" data-grade="${esc(g)}" aria-pressed="${g===GRADE}">${esc(g)}</button>`).join("")}</div>
+      <div class="rooms" role="group" aria-label="ห้อง">${rooms.map(c=>`<button type="button" data-cls="${esc(c)}" aria-pressed="${c===CLS}">${esc(c)}</button>`).join("")}</div>`;
+  } else {
+    $("#who").innerHTML=`<div class="who-head"><h2>${esc(TCH?shortName(TCH):"เลือกครู")}</h2><span>${TCH?"ตารางสอนครู · รวมการจัดสอนแทน":"พิมพ์ชื่อหรือนามสกุลแล้วเลือกจากรายการ"}</span></div>
+      <label class="tsearch" for="tq"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--muted)"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="tq" list="tlist" placeholder="ค้นหาชื่อครู" autocomplete="off" value=""></label>
+      <datalist id="tlist">${TEACHERS.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`;
+  }
+}
+function render(){
+  if(!D) return;
+  document.querySelectorAll(".tabs [data-mode]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.mode===MODE)));
+  renderWho();
+  const dates=[0,1,2,3,4].map(n=>addDays(weekMon,n));
+  $("#weekLbl").innerHTML=`<b>สัปดาห์ที่ ${semWeek(weekMon)}</b><small>${thShort(dates[0])} – ${thShort(dates[4])} ${dates[4].getFullYear()+543}</small>`;
+  const ready=MODE==="class"?CBY.has(CLS):TBY.has(TCH);
+  if(!ready){
+    const msg=`<div class="empty-state"><b>${MODE==="class"?"เลือกห้องเรียน":"เลือกครู"}</b>${MODE==="class"?"เลือกระดับชั้นและห้องด้านบน":"พิมพ์ชื่อครูในช่องค้นหาด้านบน"}</div>`;
+    $("#grid").innerHTML=msg;$("#dlist").innerHTML=msg;$("#days").innerHTML="";$("#chg").hidden=true;$("#detail").hidden=true;return;
+  }
+  const ev=eventsFor(), nowP=nowPeriod(), T=D.times||[];
+  // change summary
+  const seen=new Set();const chg=ev.filter(e=>{const k=e.d+"|"+e.p;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.d.localeCompare(b.d)||a.p-b.p);
+  const chips=[];chg.forEach(e=>{
+    const last=chips[chips.length-1];
+    if(e.k==="away"&&last&&last.k==="away"&&last.d===e.d){last.ps.push(e.p);return;}
+    chips.push({...e,ps:[e.p]});
+  });
+  const pLbl=c=>c.ps.length>=8?"ทั้งวัน":c.ps.length>1?`คาบ ${c.ps[0]}–${c.ps[c.ps.length-1]}`:`คาบ ${c.p}`;
+  $("#chg").hidden=false;
+  $("#chg").innerHTML=chg.length?`<span class="n">สัปดาห์นี้เปลี่ยนแปลง <b>${chg.length}</b> คาบ</span><div class="chips">${chips.map(e=>`<button type="button" class="chip" data-k="${e.d}|${e.p}"><i class="k-${e.k}">${esc(e.tag)}</i>${esc(fmtD(e.d))} ${pLbl(e)}</button>`).join("")}</div>`
+    :`<span class="n" style="color:var(--ok)">✓ สัปดาห์นี้ไม่มีการเปลี่ยนแปลงตาราง</span>`;
+  // desktop 5×9
+  let h=`<table class="wk"><thead><tr><th></th>${P.map(p=>`<th class="${dates.some(d=>iso(d)===iso(TODAY))&&p===nowP?"now":""}"><b>${p}</b>${esc((T[p]||"").replace(" น.",""))}</th>`).join("")}</tr></thead><tbody>`;
+  dates.forEach(d=>{
+    const di=iso(d),hol=HOLMAP[di],out=di<SEM.start||di>SEM.end,today=di===iso(TODAY);
+    const head=`<th scope="row"><b>${TH_DS[d.getDay()]}</b><small>${thShort(d)}</small>${hol||out?"":`<em>${esc(hrNote(dowOf(di)))}</em>`}</th>`;
+    if(hol||out){h+=`<tr class="off${today?" today":""}">${head}<td colspan="9"><div class="offcell">${hol?"วันหยุด · "+esc(hol):"นอกภาคเรียน"}</div></td></tr>`;return;}
+    h+=`<tr class="${today?"today":""}">${head}${P.map(p=>`<td>${cellHTML(di,p,ev,nowP)}</td>`).join("")}</tr>`;
+  });
+  $("#grid").innerHTML=h+"</tbody></table>";
+  // phone: day tabs
+  if(!DAYSEL||!dates.some(d=>iso(d)===DAYSEL)) DAYSEL=(dates.find(d=>iso(d)===iso(TODAY))?iso(TODAY):iso(dates[0]));
+  $("#days").innerHTML=dates.map(d=>{const di=iso(d);return `<button type="button" data-day="${di}" aria-pressed="${di===DAYSEL}" class="${ev.some(e=>e.d===di)?"has":""}">${TH_DS[d.getDay()]}<small>${d.getDate()}</small></button>`}).join("");
+  const dd=parseISO(DAYSEL),hol=HOLMAP[DAYSEL],out=DAYSEL<SEM.start||DAYSEL>SEM.end;
+  $("#dlist").innerHTML=(hol||out)?`<div class="empty-state"><b>${hol?"วันหยุด":"นอกภาคเรียน"}</b>${esc(hol||"")}</div>`
+    :`<div style="color:var(--muted);font-size:.85rem;font-family:var(--f-display)">${TH_D[dd.getDay()]} ${thShort(dd)} · ${esc(hrNote(dowOf(DAYSEL)))}</div>`+P.map(p=>`<div class="row"><div class="pn"><b>${p}</b><small>${esc((T[p]||"").replace(" น.",""))}</small></div>${cellHTML(DAYSEL,p,ev,nowP)}</div>`).join("");
+  if(SEL) showDetail(SEL,ev);
+}
+function showDetail(key,ev){
+  ev=ev||eventsFor();
+  const [di,ps]=key.split("|");const p=+ps;const dow=dowOf(di);const T=D.times||[];
+  const e=ev.filter(x=>x.d===di&&x.p===p);
+  let base="";
+  if(MODE==="class"){const r=cRow(CLS,dow,p);if(r)base=`${r[3]} ${r[4]} · ${tList(r[5]).map(t=>"ครู"+shortName(t)).join(", ")||"–"} · ${r[6]||""}`}
+  else {const r=tRow(TCH,dow,p);if(r)base=`${r[3]} ${r[4]} · ห้อง ${r[5]}`}
+  $("#detail").innerHTML=`<span class="dt">${esc(fmtD(di))} คาบ ${p}<br><small style="color:var(--muted);font-weight:400">${esc(T[p]||"")}</small></span>
+    <div class="dd">${e.map(x=>`<div><b>${esc(x.tag)}</b>${x.pend?` <small style="color:var(--chg-ink)">(${esc(x.st)})</small>`:""} · ${esc(x.cd||"")} ${esc(x.sj||"")} · ${esc(x.why||x.tc||"")}</div>`).join("")}
+    <div style="color:var(--muted);font-size:.88rem">${base?"ตารางปกติ: "+esc(base):"ตารางปกติ: ไม่มีคาบ"}</div></div>
+    <button type="button" class="x" id="dx" aria-label="ปิดรายละเอียด">×</button>`;
+  $("#detail").hidden=false;
+}
+
+/* ---------- events ---------- */
+function setWeek(d){weekMon=mondayOf(d);SEL=null;$("#detail").hidden=true;render();syncURL()}
+function syncURL(){
+  try{const u=new URL(location.href);u.searchParams.delete("class");u.searchParams.delete("teacher");
+    if(MODE==="class"&&CLS)u.searchParams.set("class",CLS);if(MODE==="teacher"&&TCH)u.searchParams.set("teacher",TCH);
+    u.searchParams.set("week",iso(weekMon));history.replaceState(null,"",u)}catch(e){}
+}
+document.addEventListener("click",ev=>{
+  const t=ev.target;
+  const m=t.closest(".tabs [data-mode]"); if(m){MODE=m.dataset.mode;store.set("kjst.tt.mode",MODE);SEL=null;$("#detail").hidden=true;render();syncURL();return;}
+  const g=t.closest("[data-grade]"); if(g){GRADE=g.dataset.grade;const first=CLASSES.find(c=>c.startsWith(GRADE+"/"));if(first&&!CLS.startsWith(GRADE+"/")){CLS=first;store.set("kjst.class",CLS)}SEL=null;$("#detail").hidden=true;render();syncURL();return;}
+  const c=t.closest("[data-cls]"); if(c){CLS=c.dataset.cls;store.set("kjst.class",CLS);SEL=null;$("#detail").hidden=true;render();syncURL();return;}
+  const dy=t.closest("[data-day]"); if(dy){DAYSEL=dy.dataset.day;render();return;}
+  const k=t.closest("[data-k]"); if(k){SEL=k.dataset.k;const [di]=SEL.split("|");DAYSEL=di;render();if(window.innerWidth>760)document.querySelector(`.cell[data-k="${SEL}"]`)?.scrollIntoView({block:"nearest",inline:"center"});return;}
+  if(t.id==="dx"){SEL=null;$("#detail").hidden=true;render();}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".cell[data-k]"))e.target.click()});
+document.addEventListener("change",e=>{if(e.target.id==="tq"){const v=e.target.value.trim();const hit=TEACHERS.find(x=>x===v)||TEACHERS.find(x=>x.includes(v));if(hit){TCH=hit;store.set("kjst.tt.teacher",TCH);SEL=null;render();syncURL();}}});
+document.addEventListener("input",e=>{if(e.target.id==="tq"&&TEACHERS.includes(e.target.value.trim())){TCH=e.target.value.trim();store.set("kjst.tt.teacher",TCH);SEL=null;render();syncURL();}});
+$("#prevW").addEventListener("click",()=>setWeek(addDays(weekMon,-7)));
+$("#nextW").addEventListener("click",()=>setWeek(addDays(weekMon,7)));
+$("#thisW").addEventListener("click",()=>setWeek((TODAY.getDay()===0||TODAY.getDay()===6)?addDays(TODAY,7):TODAY));
+
+/* ---------- boot ---------- */
+(function(){
+  let q={};try{q=Object.fromEntries(new URLSearchParams(location.search))}catch(e){}
+  CLS=q.class||store.get("kjst.class")||"";
+  TCH=q.teacher||store.get("kjst.tt.teacher")||store.get("kjst.teacher.default")||"";
+  MODE=q.teacher?"teacher":q.class?"class":(store.get("kjst.tt.mode")||"class");
+  const w=q.week&&/^\d{4}-\d{2}-\d{2}$/.test(q.week)?parseISO(q.week):((TODAY.getDay()===0||TODAY.getDay()===6)?addDays(TODAY,7):TODAY);
+  weekMon=mondayOf(w);
+  const snap=fetch(CONFIG.SNAPSHOT_URL,{cache:"no-cache"}).then(r=>r.json());
+  let liveDone=false;
+  snap.then(d=>{if(!liveDone)loadData(d,"snapshot")}).catch(()=>{});
+  if(/^https:\/\//.test(CONFIG.API_URL)){
+    fetch(CONFIG.API_URL+(CONFIG.API_URL.includes("?")?"&":"?")+"action=timetable",{redirect:"follow"})
+      .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(d=>{if(d&&d.teachers&&d.rows){liveDone=true;if(!d.crow)return snap.then(s=>{d.classes=s.classes;d.crow=s.crow;loadData(d,"live")});loadData(d,"live")}})
+      .catch(()=>{snap.then(()=>{$("#srcTxt").textContent+=" · เชื่อมต่อข้อมูลสดไม่ได้"})});
+  }
+  setInterval(()=>{if(D)render()},60000);   // อัปเดตป้าย "กำลังเรียน"
+})();
+</script>
+</body>
+</html>

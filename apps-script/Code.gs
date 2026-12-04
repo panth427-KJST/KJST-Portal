@@ -2,6 +2,7 @@
  * KJST Portal – Timetable API
  * อ่านข้อมูลจากฐานข้อมูล "KJST Substitute Teaching" แล้วส่งออก JSON ให้หน้า KJST Portal (GitHub Pages)
  *   - Timetable : ตารางสอนปกติ (teacher, day 0-4, period 0-9, code, subject, class, room)
+ *   - ClassTimetable : ตารางเรียนรายห้อง (class, day, period, code, subject, teachers, room)
  *   - Teachers  : ครูและกลุ่มสาระ
  *   - Duty      : เวรประจำวัน
  *   - Items     : รายการจัดสอนแทนรายคาบ (sub / swapF / swapT / none)
@@ -65,7 +66,7 @@ function build_() {
     if (DEAD[q.status] || /ยกเลิก/.test(r.request_status || '')) return;
     const o = { d: r.date, p: Number(r.period), a: r.teacher, code: r.code, s: r.subject, c: r['class'],
       m: r.method, ml: r.method_label, by: r.sub_teacher, sw: r.swap_teacher,
-      sd: r.swap_date, sp: r.swap_period ? Number(r.swap_period) : '', ss: r.swap_subject,
+      sd: r.swap_date, sp: r.swap_period ? Number(r.swap_period) : '', sc: r.swap_code, ss: r.swap_subject,
       st: r.request_status, ack: r.ack };
     Object.keys(o).forEach(k => { if (o[k] === '' || o[k] == null) delete o[k]; });
     items.push(o);
@@ -79,13 +80,20 @@ function build_() {
     note: r.reason || ''
   }));
 
+  // ตารางเรียนรายห้อง
+  const ctt = recs('ClassTimetable').filter(r => r['class']);
+  const classes = []; const ci = {};
+  ctt.forEach(r => { if (!(r['class'] in ci)) { ci[r['class']] = classes.length; classes.push(r['class']); } });
+  const crow = ctt.map(r => [ci[r['class']], Number(r.day) + 1, Number(r.period), r.code, r.subject, r.teachers, r.room]);
+
   const groups = {}; teachers.forEach(n => groups[n] = dept[n] || 'อื่นๆ');
   return {
     updated: new Date().toISOString(), source: 'live',
     term: { name: S.TERM_NAME || '', start: S.TERM_START || '', end: S.TERM_END || '',
             holidays: String(S.HOLIDAYS || '').split(',').map(x => x.trim()).filter(String) },
     times: meta.times || [], noCover: meta.noCover || [], activity: meta.activity || [],
-    teachers: teachers, groups: groups, rows: rows, duty: duty, items: items, classAway: classAway
+    teachers: teachers, groups: groups, rows: rows, duty: duty, items: items, classAway: classAway,
+    classes: classes, crow: crow
   };
 }
 

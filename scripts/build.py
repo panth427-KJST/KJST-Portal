@@ -14,6 +14,8 @@ def build(default_teacher, full_doc, variant='a', switcher=False):
         h=h.replace('</style>\n','</style>\n</head>\n<body>\n',1)+'\n</body>\n</html>\n'
     return h
 (root/'index.html').write_text(build('',True))
+tt=(root/'src/timetable.template.html').read_text().replace('__LOGO__',logo).replace('__API_URL__',api)
+(root/'timetable.html').write_text(tt)
 pv=root/'preview'; pv.mkdir(exist_ok=True)
 (pv/'kjst-portal.html').write_text(build('นายธนพันธ์ เพ็งสวัสดิ์',False,'a',False))
 print('ok', len((root/'index.html').read_text().encode()))
