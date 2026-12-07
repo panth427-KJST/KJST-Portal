@@ -215,6 +215,16 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;padding-block:34p
 .hols li{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:11px;min-width:0}
 .hols li.past{opacity:.5}
 .hols li.next{border-color:var(--gold);background:var(--gold-soft)}
+.hols li.exam{grid-column:1/-1;border:1.5px solid var(--navy);background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 10%,var(--surface)),var(--surface));flex-wrap:wrap}
+.hols li.exam .dbox{width:auto;min-width:64px}
+.hols li.exam .dbox i{background:var(--gold);color:#3B2A05}
+.hols li.exam .dbox b{padding:0 6px;font-size:1.05rem}
+.hols li.exam .n{flex:1;min-width:200px}
+.hols li.exam .et{font-family:var(--f-display);font-weight:600;font-size:1rem;color:var(--navy)}
+.hols li.exam .ed{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.hols li.exam .ed b{font-family:var(--f-display);font-weight:500;font-size:.74rem;background:var(--surface-2);border-radius:6px;padding:1px 7px}
+.hols li.exam .ec{font-family:var(--f-display);font-weight:600;font-size:.85rem;color:#fff;background:var(--btn);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.hols li.exam.on .ec{background:var(--urgent)}
 .dbox{width:46px;flex:none;text-align:center;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:var(--surface);font-family:var(--f-display)}
 .dbox i{display:block;font-style:normal;font-size:.66rem;background:var(--navy);color:var(--surface);padding:1px 0}
 .dbox b{display:block;font-size:1.15rem;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -742,6 +752,9 @@ const HOLIDAYS = [
  ["2027-01-01","วันขึ้นปีใหม่",""],
  ["2027-02-22","ชดเชยวันมาฆบูชา","21 ก.พ. ตรงวันอาทิตย์"]
 ];
+const EXAMS = [
+ {name:"สอบกลางภาค 2/2569", start:"2026-12-24", end:"2026-12-30", days:["2026-12-24","2026-12-25","2026-12-28","2026-12-29","2026-12-30"]}
+];
 const HOLMAP = Object.fromEntries(HOLIDAYS.map(h=>[h[0],h[1]]));
 
 /* ===== helpers ===== */
@@ -781,8 +794,16 @@ function renderToday(){
   $("#dayBar").style.width = pct+"%";
   $("#dayLeft").textContent = `เหลืออีก ${DAYS.length-done} วันเรียน (${pct}%)`;
   const nx = HOLIDAYS.find(h=>h[0]>=iso(TODAY));
-  $("#nextHol").textContent = nx?`วันหยุดถัดไปอีก ${Math.round((parseISO(nx[0])-TODAY)/864e5)} วัน`:"";
-  $("#hols").innerHTML = HOLIDAYS.map(h=>{
+  const nd=nx?Math.round((parseISO(nx[0])-TODAY)/864e5):null;
+  $("#nextHol").textContent = nx?(nd===0?`วันนี้วันหยุด · ${nx[1]}`:`วันหยุดถัดไปอีก ${nd} วัน`):"";
+  const examLi = EXAMS.filter(x=>x.end>=iso(TODAY)).map(x=>{
+    const a=parseISO(x.start),b=parseISO(x.end);const left=Math.round((a-TODAY)/864e5);
+    const on=x.days.includes(iso(TODAY));
+    const when=on?"วันนี้มีสอบ":left>0?`อีก ${left} วัน`:"อยู่ในช่วงสอบ";
+    const dlist=x.days.map(d=>{const t=parseISO(d);return `<b>${TH_D[t.getDay()].replace("พฤหัสบดี","พฤหัส")} ${t.getDate()}</b>`}).join("");
+    return `<li class="exam${on?" on":""}"><span class="dbox"><i>${TH_M[a.getMonth()]} ${String(thYear(a)).slice(2)}</i><b>${a.getDate()}–${b.getDate()}</b></span><span class="n"><span class="et">${esc(x.name)}</span><small>${thShort(a)} – ${thShort(b)} ${thYear(b)} · สอบ ${x.days.length} วัน (เว้นเสาร์–อาทิตย์)</small><span class="ed">${dlist}</span></span><span class="ec">${when}</span></li>`;
+  }).join("");
+  $("#hols").innerHTML = examLi + HOLIDAYS.map(h=>{
     const d=parseISO(h[0]);const cls=h[0]<iso(TODAY)?"past":(nx&&nx[0]===h[0]?"next":"");
     return `<li class="${cls}"><span class="dbox"><i>${TH_M[d.getMonth()]} ${String(thYear(d)).slice(2)}</i><b>${d.getDate()}</b></span><span class="n">${esc(h[1])}<small>วัน${TH_D[d.getDay()]}${h[2]?" · "+esc(h[2]):""}</small></span></li>`;
   }).join("");
