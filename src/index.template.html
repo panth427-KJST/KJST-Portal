@@ -359,6 +359,70 @@ table.subs{width:100%;border-collapse:collapse;min-width:760px;font-size:.9rem}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
 footer .wrap{padding-block:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
+/* ---------- exam ---------- */
+.ex-sel{font:inherit;font-family:var(--f-display);font-size:.88rem;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.ex-warn{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--urgent);background:var(--urgent-soft);color:var(--ink);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+.ex-warn svg{color:var(--urgent);flex:none;margin-top:2px}
+.ex-warn b{display:block;font-family:var(--f-display);font-weight:600;color:var(--urgent)}
+.ex-warn span{font-size:.9rem;color:var(--muted)}
+.ex-frame{position:relative;display:grid;gap:16px}
+.ex-frame.test::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:var(--r);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='220'><text x='10' y='130' transform='rotate(-18 260 110)' font-family='Prompt,Sarabun,sans-serif' font-size='22' font-weight='600' fill='%23DC2626' fill-opacity='0.13'>ข้อมูลทดสอบระบบ.....ยังไม่ใช่ประกาศอย่างเป็นทางการ</text></svg>");background-repeat:repeat}
+.ex-top{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.ex-rh{display:flex;gap:14px;align-items:center}
+.ex-rh h3{font-size:1.15rem;font-weight:600;color:var(--navy)}
+.ex-rh small{color:var(--muted);font-size:.86rem}
+.ex-cd{flex:none;font-family:var(--f-display);font-weight:600;font-size:.85rem;color:#fff;background:var(--btn);border-radius:12px;padding:8px 12px;text-align:center;line-height:1.25;min-width:84px}
+.ex-cd.on{background:var(--urgent)}
+.ex-cd.done{background:var(--muted)}
+.ex-parts{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ex-parts li{border:1px solid var(--line);border-radius:11px;padding:9px 11px;min-width:0}
+.ex-parts b{display:flex;align-items:center;gap:6px;font-family:var(--f-display);font-weight:500;font-size:.9rem}
+.ex-parts b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.ex-parts li.ok b::before{background:var(--ok)}
+.ex-parts small{display:block;color:var(--muted);font-size:.76rem;line-height:1.35;margin-top:2px}
+.ex-parts li.ok{background:color-mix(in srgb,var(--ok) 7%,var(--surface))}
+.ex-menu h3{font-size:1rem;font-weight:600}
+.ex-menu p{margin:2px 0 10px;font-size:.86rem;color:var(--muted)}
+.ex-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ex-links a{display:flex;gap:8px;align-items:center;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--f-display);font-size:.86rem;font-weight:500;min-width:0;background:var(--surface)}
+.ex-links a:hover{border-color:var(--blue);background:var(--surface-2)}
+.ex-links a svg{flex:none;color:var(--blue)}
+.ex-days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.ex-days button{font:inherit;flex:none;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:7px 12px;text-align:left;min-width:108px}
+.ex-days button b{display:block;font-family:var(--f-display);font-weight:600;font-size:.92rem}
+.ex-days button small{font-size:.76rem;color:var(--muted);letter-spacing:.02em}
+.ex-days button[aria-selected="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.ex-days button[aria-selected="true"] small{color:#DCE6FF}
+.ex-days button.today{box-shadow:inset 0 0 0 2px var(--gold)}
+.ex-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin:10px 0 12px}
+.ex-legend span{display:inline-flex;gap:6px;align-items:center}
+.lg{width:14px;height:10px;border-radius:3px;display:inline-block}
+.lg.all{background:color-mix(in srgb,var(--blue) 18%,var(--surface));border:1px solid var(--blue)}
+.lg.part{background:var(--gold-soft);border:1px solid var(--gold)}
+.lg.brk,.ex-brk{background:repeating-linear-gradient(135deg,var(--surface-2) 0 6px,transparent 6px 12px)}
+.lg.brk{border:1px solid var(--line)}
+.ex-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.ex-col{min-width:0}
+.ex-col h4{margin:0 0 8px;font-family:var(--f-display);font-weight:600;font-size:1rem;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--gc) 12%,var(--surface));color:var(--gc)}
+.ex-col h4 small{margin-left:auto;font-weight:500;font-size:.76rem;color:var(--muted)}
+.ex-slot{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;margin-bottom:8px}
+.ex-t{font-family:var(--f-display);font-size:.8rem;font-variant-numeric:tabular-nums;color:var(--muted);line-height:1.25;padding-top:6px}
+.ex-t b{display:block;color:var(--ink);font-weight:600;font-size:.88rem}
+.ex-it{display:grid;gap:6px;min-width:0}
+.ex-c{border-radius:10px;padding:7px 10px;border:1px solid var(--blue);border-left-width:4px;background:color-mix(in srgb,var(--blue) 9%,var(--surface));min-width:0}
+.ex-c.part{border-color:var(--gold);background:var(--gold-soft)}
+.ex-c .s{font-family:var(--f-display);font-weight:600;font-size:.9rem;line-height:1.35;overflow-wrap:anywhere}
+.ex-c .m{font-size:.76rem;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ex-c .w{font-family:var(--f-display);font-size:.72rem;font-weight:500;border-radius:6px;padding:0 6px;background:var(--surface);border:1px solid currentColor;color:var(--navy)}
+.ex-c.part .w{color:#92400E}
+.ex-c .nt{font-size:.74rem;color:var(--muted);margin-top:2px}
+.ex-brk{border:1px dashed var(--line);border-radius:10px;padding:6px 10px;font-size:.8rem;color:var(--muted)}
+.ex-src{margin:10px 0 0;font-size:.78rem;color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ex-c.part .w{color:#FCD34D}}
+:root[data-theme="dark"] .ex-c.part .w{color:#FCD34D}
+@media (max-width:860px){.ex-top{grid-template-columns:1fr}}
+@media (max-width:520px){.ex-parts{grid-template-columns:1fr}.ex-links{grid-template-columns:1fr}.ex-rh{align-items:flex-start}}
 @media (max-width:1000px){.daily{grid-template-columns:repeat(2,minmax(0,1fr))}.cal{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){
   .grid-wrap{display:none}.daylist{display:grid}
@@ -535,6 +599,39 @@ __SWITCHER__
     </div>
   </section>
 
+  <section id="exam" aria-labelledby="h-exam">
+    <div class="sec-head">
+      <div><h2 id="h-exam">การจัดสอบ</h2><p>ตารางสอบที่เผยแพร่จากระบบจัดสอบกลาง (KJST Exam)</p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <select id="exRound" class="ex-sel" aria-label="เลือกรอบสอบ" hidden></select>
+        <a class="btn primary" href="https://panth427-kjst.github.io/KJST-Exam/web/?openExternalBrowser=1" target="_blank" rel="noopener">เข้าระบบจัดสอบ <svg width="16" height="16"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="ex-warn" id="exWarn" role="note" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div><b>ข้อมูลทดสอบระบบ — ยังไม่ใช่ประกาศอย่างเป็นทางการ</b><span>รอบนี้ใช้ทดสอบการเผยแพร่ข้อมูลเท่านั้น โปรดรอประกาศตารางสอบจริงจากกลุ่มบริหารงานวิชาการ</span></div>
+    </div>
+    <div class="ex-frame" id="exFrame">
+      <div class="ex-top">
+        <div class="card ex-round">
+          <div class="ex-rh"><span class="ex-cd" id="exCd">–</span><div><h3 id="exName">–</h3><small id="exRange">–</small></div></div>
+          <ul class="ex-parts" id="exParts"></ul>
+        </div>
+        <div class="card ex-menu">
+          <h3>ดูข้อมูลส่วนตัวในระบบจัดสอบ</h3>
+          <p>ลงชื่อเข้าใช้ด้วยบัญชี <b>@kjst.ac.th</b> หรือรหัสผู้ใช้เดียวกับ <b>e-Score</b></p>
+          <div class="ex-links" id="exLinks"></div>
+        </div>
+      </div>
+      <div class="card ex-sched">
+        <div class="ex-days" id="exDays" role="tablist" aria-label="เลือกวันสอบ"></div>
+        <div class="ex-legend"><span><i class="lg all"></i>สอบทั้งระดับ</span><span><i class="lg part"></i>เฉพาะห้อง / กลุ่มเลือก</span><span><i class="lg brk"></i>พัก</span></div>
+        <div class="ex-cols" id="exCols"></div>
+        <p class="ex-src" id="exSrc"></p>
+      </div>
+    </div>
+  </section>
+
   <section id="systems" aria-labelledby="h-sys">
     <div class="sec-head">
       <div><h2 id="h-sys">ระบบและเอกสารตามกลุ่มบริหาร</h2><p>แบบฟอร์ม เอกสาร คู่มือ และระบบสนับสนุนของแต่ละกลุ่มงาน</p></div>
@@ -662,6 +759,7 @@ const GROUPS = [
   ["ระบบสารสนเทศกลุ่มบริหารงานวิชาการ","sheet","https://docs.google.com/spreadsheets/d/1PyjOp9j3lunBFPK2eOo92vw6wuQetTZW9PI6IcG_GGA/edit?usp=sharing"],
   ["ปฏิทินการศึกษา / ปฏิทินวิชาการ 2/2569","sheet","https://docs.google.com/spreadsheets/d/1fyZ25tW4qX8b5BpgtillgnX_0yAPDKqoOF6pL44cyR0/edit?usp=sharing","ปฏิทิน วันหยุด calendar กำหนดการ"],
   ["Dashboard ตารางเรียน-ตารางสอน 2/2569","app","https://panth427-kjst.github.io/Time-Table/Dashboard-2-2569.html","ตาราง dashboard timetable"],
+  ["ระบบจัดสอบกลาง (KJST Exam)","app","https://panth427-kjst.github.io/KJST-Exam/web/?openExternalBrowser=1","สอบ จัดสอบ ตารางสอบ ที่นั่งสอบ คุมสอบ กลางภาค ปลายภาค exam"],
   ["ระบบงานทะเบียน-วัดผล (SGS)","web","https://sgs.bopp-obec.info/","sgs ทะเบียน วัดผล ปพ"],
   ["สถิติการมาเรียน","sheet",ATT+"#gid=1792444352","มาเรียน สถิติ"],
   ["รายงานการมาเรียนรายวัน (ชีตรวม)","sheet",ATT+"?usp=sharing","มาเรียน"],
@@ -1113,6 +1211,93 @@ if(CONFIG.API_URL && /^https:\/\//.test(CONFIG.API_URL)){
    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
    .then(d=>{if(d&&d.teachers&&d.rows){loadData(d,"live");if(!$("#picker").hidden)renderPicker()}})
    .catch(()=>{$("#srcTxt").textContent+=" · เชื่อมต่อระบบสดไม่ได้ จึงแสดงข้อมูลชุดล่าสุด"});
+}
+
+/* ===== การจัดสอบ (ระบบจัดสอบกลาง KJST Exam — อ่านอย่างเดียว ไม่มีข้อมูลรายบุคคล) ===== */
+const EXAM_SNAPSHOT = __EXAM__;
+const EXAM_TEST_ROUNDS = ["2569-T2-MID"];      // รอบทดสอบ → แสดงแถบเตือน + ลายน้ำ (ลบรหัสรอบออกเมื่อประกาศจริง)
+const EXAM_WEB = "https://panth427-kjst.github.io/KJST-Exam/web/?openExternalBrowser=1";
+const EX_LINKS = [
+ ["seats","ที่นั่ง / ห้องสอบ",'<rect x="4" y="10" width="16" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16v4M18 16v4M7 10V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4" fill="none" stroke="currentColor" stroke-width="2"/>'],
+ ["duties","หน้าที่คุมสอบของฉัน",'<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c.8-4.3 4-6.5 8-6.5s7.2 2.2 8 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+ ["schedule","ตารางสอบฉบับเต็ม",'<rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+ ["swap","ขอสลับ / คุมสอบแทน",'<path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
+ ["stats","สถิติการคุมสอบ",'<path d="M5 20V11M12 20V5M19 20v-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>']
+];
+const GRADE_C = {"ม.1":["#2563EB","●"],"ม.2":["#059669","▲"],"ม.3":["#D97706","■"],"ม.4":["#7C3AED","◆"],"ม.5":["#0891B2","★"],"ม.6":["#DC2626","⬢"]};
+const PART_T = {SCHEDULE:"ตารางสอบ",SEATS:"ที่นั่งสอบ",PROCTORS:"ตารางคุมสอบ"};
+const EX = {data:null, round:null, day:null};
+const exDate = s=>{const m=String(s||"").match(/(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/);if(!m)return s||"";const d=new Date(+m[1],m[2]-1,+m[3]);return `${d.getDate()} ${TH_M[d.getMonth()]} ${String(thYear(d)).slice(2)}${m[4]?` · ${m[4]}:${m[5]} น.`:""}`};
+
+function loadExam(d,src){
+  if(!d||!Array.isArray(d.schedule))return;
+  EX.data=Object.assign({},d,{src});
+  const ids=[...new Set([...(d.meta||[]).map(m=>m.roundId),...d.schedule.map(x=>x.roundId)].filter(Boolean))];
+  if(!ids.includes(EX.round)){
+    // รอบที่ยังสอบไม่เสร็จ (วันสอบสุดท้าย >= วันนี้) รอบท้ายสุด; ถ้าไม่มีใช้รอบท้ายสุด
+    const last=id=>d.schedule.filter(x=>x.roundId===id).map(x=>x.d).sort().pop()||"";
+    EX.round=ids.filter(id=>last(id)>=iso(TODAY)).pop()||ids[ids.length-1]||null;
+  }
+  const nm=id=>((d.meta||[]).find(m=>m.roundId===id)||d.schedule.find(x=>x.roundId===id)||{}).name||id;
+  const sel=$("#exRound");
+  sel.hidden=ids.length<2;
+  sel.innerHTML=ids.map(id=>`<option value="${esc(id)}"${id===EX.round?" selected":""}>${esc(nm(id))}</option>`).join("");
+  renderExam();
+}
+function renderExam(){
+  const d=EX.data; const sec=$("#exam");
+  if(!d||!EX.round){sec.hidden=true;return} sec.hidden=false;
+  const rows=d.schedule.filter(x=>x.roundId===EX.round);
+  const meta=(d.meta||[]).filter(m=>m.roundId===EX.round);
+  const name=(meta[0]||rows[0]||{}).name||EX.round;
+  const test=EXAM_TEST_ROUNDS.includes(EX.round);
+  $("#exWarn").hidden=!test; $("#exFrame").classList.toggle("test",test);
+  $("#h-exam").textContent="การจัดสอบ · "+name;
+  $("#exName").textContent=name;
+  const days=[...new Set(rows.map(x=>x.d))].sort();
+  if(days.length){
+    const a=parseISO(days[0]),b=parseISO(days[days.length-1]);
+    $("#exRange").textContent=`${thShort(a)} – ${thShort(b)} ${thYear(b)} · สอบ ${days.length} วัน · ${rows.filter(x=>x.kind!=="พัก").length} รายวิชา`;
+    const left=Math.round((a-TODAY)/864e5), on=days.includes(iso(TODAY)), done=days[days.length-1]<iso(TODAY);
+    const cd=$("#exCd"); cd.className="ex-cd"+(on?" on":done?" done":"");
+    cd.innerHTML=on?"วันนี้<br>มีสอบ":done?"สอบเสร็จ<br>แล้ว":left>0?`อีก<br><span style="font-size:1.35rem">${left}</span> วัน`:"อยู่ใน<br>ช่วงสอบ";
+  }
+  $("#exParts").innerHTML=["SCHEDULE","SEATS","PROCTORS"].map(p=>{
+    const m=meta.find(x=>x.part===p);
+    return m?`<li class="ok"><b>${PART_T[p]}</b><small>เผยแพร่แล้ว · ฉบับที่ ${esc(m.version)}<br>${esc(exDate(m.at))}</small></li>`
+            :`<li><b>${PART_T[p]}</b><small>ยังไม่เผยแพร่</small></li>`;
+  }).join("");
+  $("#exLinks").innerHTML=EX_LINKS.map(([h,t,ic])=>`<a href="${EXAM_WEB}#${h}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${t}</a>`).join("");
+  if(!days.includes(EX.day)) EX.day=days.find(x=>x>=iso(TODAY))||days[0];
+  $("#exDays").innerHTML=days.map(x=>{
+    const t=parseISO(x); const gs=[...new Set(rows.filter(r=>r.d===x&&r.kind!=="พัก").map(r=>r.g))].sort();
+    return `<button type="button" role="tab" data-d="${x}" aria-selected="${x===EX.day}" class="${x===iso(TODAY)?"today":""}"><b>${TH_D[t.getDay()].replace("พฤหัสบดี","พฤหัส")} ${thShort(t)}</b><small>${gs.map(g=>((GRADE_C[g]||[])[1]||"")+" "+g).join("  ")}</small></button>`;
+  }).join("");
+  const dayRows=rows.filter(r=>r.d===EX.day);
+  const grades=[...new Set(dayRows.map(r=>r.g))].sort();
+  $("#exCols").innerHTML=grades.map(g=>{
+    const [c,sym]=GRADE_C[g]||["#1E3A8A","•"];
+    const gr=dayRows.filter(r=>r.g===g).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:String(x.id).localeCompare(y.id));
+    const slots=[];gr.forEach(r=>{const k=r.s+"-"+r.e;let sl=slots.find(z=>z.k===k);if(!sl){sl={k,s:r.s,e:r.e,it:[]};slots.push(sl)}sl.it.push(r)});
+    const nEx=gr.filter(r=>r.kind!=="พัก").length;
+    return `<div class="ex-col" style="--gc:${c}"><h4><span aria-hidden="true">${sym}</span>${esc(g)}<small>${nEx} รายวิชา</small></h4>${slots.map(sl=>`<div class="ex-slot"><div class="ex-t"><b>${esc(sl.s)}</b>${esc(sl.e)}</div><div class="ex-it">${sl.it.map(r=>{
+      if(r.kind==="พัก")return `<div class="ex-brk">${esc(r.subj||"พัก")}</div>`;
+      const part=r.who&&r.who!=="ทั้งระดับ";
+      const who=part?(r.who+(r.cls?" · "+r.cls.split(",").map(x=>x.trim()).join(", "):"")):"ทั้งระดับ";
+      return `<div class="ex-c${part?" part":""}"><div class="s">${esc(r.subj)}</div><div class="m"><span>${esc(r.code||"")}</span><span>${esc(r.min||"")} นาที</span><span class="w">${esc(who)}</span></div>${r.note?`<div class="nt">หมายเหตุ: ${esc(r.note)}</div>`:""}</div>`;
+    }).join("")}</div></div>`).join("")}</div>`;
+  }).join("") || `<p class="empty">ไม่มีรายการสอบในวันนี้</p>`;
+  const sm=meta.find(x=>x.part==="SCHEDULE");
+  $("#exSrc").textContent=`ตารางสอบ${sm?" ฉบับที่ "+sm.version:""} · ${d.src==="live"?"ข้อมูลล่าสุดจากระบบจัดสอบ":"ข้อมูลชุดล่าสุดที่บันทึกไว้"} · ที่นั่งสอบและหน้าที่คุมสอบรายบุคคล ดูได้ในระบบจัดสอบหลังลงชื่อเข้าใช้`;
+}
+$("#exDays").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;EX.day=b.dataset.d;renderExam()});
+$("#exRound").addEventListener("change",e=>{EX.round=e.target.value;EX.day=null;renderExam()});
+loadExam(EXAM_SNAPSHOT,"snapshot");
+if(CONFIG.API_URL && /^https:\/\//.test(CONFIG.API_URL)){
+  fetch(CONFIG.API_URL+(CONFIG.API_URL.includes("?")?"&":"?")+"action=exam",{redirect:"follow"})
+   .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+   .then(d=>{if(d&&Array.isArray(d.schedule)&&d.schedule.length)loadExam(d,"live")})
+   .catch(()=>{});
 }
 
 /* ===== in-app browser: force external browser =====

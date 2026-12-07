@@ -20,6 +20,9 @@
  */
 const DB_ID = '1CrMI5NlO-rygxZDTtCSENSiW2BZww0DcPFHXRUEdP0U';   // KJST Substitute Teaching
 const CACHE_SEC = 120;
+// ระบบจัดสอบกลาง (อ่านอย่างเดียว) — ส่งเฉพาะข้อมูลที่ไม่มีรายบุคคล
+const EXAM_PUBLISHED_ID = '1UZGcKM92cDATWsSR0zBmi04v5F6KFOXByULE0gP0d98';   // KJST-Exam-Published (ใช้แค่ Pub_Meta)
+const EXAM_SCHEDULE_ID  = '1-Wfp2YzOpEVfkMTOmCbzGyexqax3EhWNkkdCCXh8zKo';   // KJST-Exam-Schedule-Public (Pub_Schedule)
 
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || 'timetable';
@@ -27,6 +30,10 @@ function doGet(e) {
   try {
     if (action === 'ping') {
       body = JSON.stringify({ ok: true, at: new Date().toISOString() });
+    } else if (action === 'exam') {
+      const c = CacheService.getScriptCache();
+      body = c.get('exam_pub');
+      if (!body) { body = JSON.stringify(buildExam_()); try { c.put('exam_pub', body, 300); } catch (x) {} }
     } else {
       const cache = CacheService.getScriptCache();
       const fresh = e && e.parameter && e.parameter.fresh === '1';
@@ -95,6 +102,23 @@ function build_() {
     teachers: teachers, groups: groups, rows: rows, duty: duty, items: items, classAway: classAway,
     classes: classes, crow: crow
   };
+}
+
+/** ตารางสอบสาธารณะ + สถานะการเผยแพร่ (ไม่มีข้อมูลรายบุคคล ไม่ส่งอีเมลผู้เผยแพร่/หมายเหตุภายใน) */
+function buildExam_() {
+  const tbl = (id, name) => {
+    const sh = SpreadsheetApp.openById(id).getSheetByName(name); if (!sh) return [];
+    const v = sh.getDataRange().getDisplayValues(); const h = v.shift().map(String);
+    return v.filter(r => r.some(String)).map(r => { const o = {}; h.forEach((k, i) => o[k] = String(r[i] || '').trim()); return o; });
+  };
+  const meta = tbl(EXAM_PUBLISHED_ID, 'Pub_Meta').map(r => ({
+    roundId: r.roundId, name: r['ชื่อรอบ'], type: r['ประเภท'], part: r['ส่วน'],
+    version: r['ฉบับที่'], at: r['เผยแพร่เมื่อ'], count: Number(r['จำนวนรายการ']) || 0 }));
+  const K = { roundId: 'roundId', 'ชื่อรอบ': 'name', 'ฉบับที่': 'version', examId: 'id', 'ประเภท': 'kind', 'วันที่': 'd',
+    'ระดับชั้น': 'g', 'เริ่ม': 's', 'สิ้นสุด': 'e', 'นาที': 'min', 'รหัสวิชา': 'code', 'ชื่อวิชา': 'subj', 'ผู้สอบ': 'who', 'ห้องเรียน': 'cls', 'หมายเหตุ': 'note' };
+  const schedule = tbl(EXAM_SCHEDULE_ID, 'Pub_Schedule').map(r => {
+    const o = {}; Object.keys(K).forEach(k => { if (r[k]) o[K[k]] = r[k]; }); return o; });
+  return { updated: new Date().toISOString(), source: 'live', meta: meta, schedule: schedule };
 }
 
 /* CacheService จำกัด 100KB (ไบต์) ต่อคีย์ — อักษรไทย 1 ตัว = 3 ไบต์ จึงแบ่งชิ้นละ 30,000 ตัวอักษร */
