@@ -1215,7 +1215,7 @@ if(CONFIG.API_URL && /^https:\/\//.test(CONFIG.API_URL)){
 
 /* ===== การจัดสอบ (ระบบจัดสอบกลาง KJST Exam — อ่านอย่างเดียว ไม่มีข้อมูลรายบุคคล) ===== */
 const EXAM_SNAPSHOT = __EXAM__;
-const EXAM_TEST_ROUNDS = ["2569-T2-MID"];      // รอบทดสอบ → แสดงแถบเตือน + ลายน้ำ (ลบรหัสรอบออกเมื่อประกาศจริง)
+const EXAM_TEST_ROUNDS = [];      // ใส่รหัสรอบที่เป็นรอบทดสอบ เช่น ["2569-T2-MID"] → แสดงแถบเตือน + ลายน้ำ
 const EXAM_WEB = "https://panth427-kjst.github.io/KJST-Exam/web/?openExternalBrowser=1";
 const EX_LINKS = [
  ["seats","ที่นั่ง / ห้องสอบ",'<rect x="4" y="10" width="16" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16v4M18 16v4M7 10V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4" fill="none" stroke="currentColor" stroke-width="2"/>'],
