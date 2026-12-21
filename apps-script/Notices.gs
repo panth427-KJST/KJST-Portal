@@ -75,19 +75,19 @@ function setupNotices() {
   Logger.log(JSON.stringify(attLow_(80, true)).slice(0, 400));
 }
 
-/** นับเวลาเรียนวันละครั้ง (ใช้เวลาราว 40 วินาที) เก็บผลไว้ให้หน้าแรกอ่านทันที · ทำงานจาก trigger ทุกเช้า */
+/** นับเวลาเรียนวันละครั้ง (ใช้เวลาราว 40 วินาที) เก็บผลไว้ให้หน้าแรกอ่านทันที · ทำงานจาก trigger ทุกวันหลัง 08:30 น. */
 function warmNotices() {
   const ths = {};
   readNotices_().forEach(n => { if (n.kind === 'auto' && n.source === 'ATT_LOW' && n.status === 'published') ths[Number(n.threshold) || 80] = 1; });
   Object.keys(ths).forEach(t => attLow_(Number(t), true));
   CacheService.getScriptCache().remove('notices_pub');
 }
-/** Run ครั้งเดียวใน editor: ตั้งให้ warmNotices ทำงานทุกวัน ช่วง 05:00–06:00 น. (ก่อนครูเปิดหน้าแรก) */
+/** Run ครั้งเดียวใน editor: ตั้งให้ warmNotices ทำงานทุกวันหลัง 08:30 น. (หลังครูเช็กชื่อเช้าเสร็จ · Google เลือกเวลาให้ราว 08:30–09:00 น.) */
 function installNoticeTrigger() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'warmNotices').forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('warmNotices').timeBased().everyDays(1).atHour(5).inTimezone(TZ).create();
+  ScriptApp.newTrigger('warmNotices').timeBased().everyDays(1).atHour(8).nearMinute(45).inTimezone(TZ).create();
   warmNotices();
-  Logger.log('ตั้งให้นับเวลาเรียนทุกวัน 05:00–06:00 น. แล้ว');
+  Logger.log('ตั้งให้นับเวลาเรียนทุกวันหลัง 08:30 น. แล้ว');
 }
 
 /* ---------- สาธารณะ ---------- */
