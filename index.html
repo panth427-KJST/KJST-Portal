@@ -531,9 +531,10 @@ main{gap:34px;padding-block:22px 48px}
 [data-hd="b"] .nb-btn{border-color:var(--line);background:var(--surface);color:var(--navy)}
 .nb-cnt{position:absolute;top:-5px;right:-5px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:#DC2626;color:#fff;font:600 .78rem/23px var(--f-display);text-align:center;box-shadow:0 0 0 3px #14275E}
 .nb-cnt[hidden]{display:none}
-.nb-btn.ring{animation:nbGrow 3.4s ease both;z-index:5}
+.nb-btn.ring{animation:nbGrow 3.6s ease both;z-index:60;transform-origin:100% 0}
+.nb:has(.nb-btn.ring){z-index:60}
 .nb-btn.ring svg{animation:nbShake 1.1s ease-in-out 3}
-@keyframes nbGrow{0%{transform:scale(1)}12%,86%{transform:scale(1.75);background:#F59E0B;color:#14275E;box-shadow:0 0 0 10px rgba(245,158,11,.28)}100%{transform:scale(1)}}
+@keyframes nbGrow{0%{transform:scale(1)}12%,86%{transform:translate(-10px,6px) scale(4.5);background:#F59E0B;color:#14275E;box-shadow:0 0 0 3px rgba(245,158,11,.35),0 6px 18px rgba(10,20,50,.35)}100%{transform:scale(1)}}
 @keyframes nbShake{0%,60%,100%{transform:rotate(0)}8%{transform:rotate(22deg)}16%{transform:rotate(-20deg)}24%{transform:rotate(16deg)}32%{transform:rotate(-12deg)}40%{transform:rotate(8deg)}48%{transform:rotate(-4deg)}}
 .nb-panel{position:absolute;right:0;top:58px;z-index:40;width:min(420px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px -12px rgba(10,20,50,.5);overflow:hidden;text-align:left}
 .nb-panel[hidden]{display:none}
