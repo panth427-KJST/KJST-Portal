@@ -30,6 +30,8 @@ function doGet(e) {
   try {
     if (action === 'ping') {
       body = JSON.stringify({ ok: true, at: new Date().toISOString() });
+    } else if (action === 'notices') {
+      body = noticesBody_();
     } else if (action === 'exam') {
       const c = CacheService.getScriptCache();
       body = c.get('exam_pub');

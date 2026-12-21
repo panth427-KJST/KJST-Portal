@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จัดการประกาศ · KJST Portal</title>
+<link rel="icon" href="__LOGO__">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap">
+<style>
+:root{--navy:#1E3A8A;--blue:#2563EB;--gold:#F59E0B;--gold-soft:#FEF3C7;--red:#DC2626;--red-soft:#FEE2E2;--ok:#059669;--ok-soft:#D1FAE5;
+--bg:#F3F5FB;--surface:#fff;--surface-2:#EEF2FB;--ink:#16203A;--muted:#5B6683;--line:#DCE2F0;--btn:#1E3A8A;
+--fd:"Prompt","Sarabun",system-ui,sans-serif;--fb:"Sarabun","Prompt",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--navy:#93B0FF;--blue:#7FA3FF;--gold:#FBBF24;--gold-soft:#3A2C0B;--red:#F87171;--red-soft:#3A1515;--ok:#34D399;--ok-soft:#0D2E25;
+--bg:#0A1022;--surface:#111A33;--surface-2:#16213F;--ink:#E6EBF8;--muted:#9AA6C6;--line:#24304F;--btn:#2563EB;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fb)}
+h1,h2,h3,h4{font-family:var(--fd);margin:0;line-height:1.3}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{background:#14275E;color:#fff;border-bottom:4px solid #F59E0B}
+header .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.brand img{width:40px}
+.brand small{display:block;color:#FCD34D;font:500 .74rem var(--fd);letter-spacing:.08em}
+.brand h1{font-size:1.2rem;font-weight:600}
+.who{display:flex;gap:10px;align-items:center;font-size:.9rem;color:#C3CDEB;flex-wrap:wrap}
+.who b{color:#fff;font-family:var(--fd);font-weight:500}
+.who button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:9px;padding:6px 12px;font-family:var(--fd);font-size:.85rem}
+main{padding:24px 0 48px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.login{max-width:460px;margin:40px auto;text-align:center;display:grid;gap:14px;justify-items:center}
+.login p{margin:0;color:var(--muted)}
+.err{color:var(--red);font-size:.92rem}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:940px){.grid{grid-template-columns:1fr}}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.hrow h2{font-size:1.15rem}
+.btn{border:0;border-radius:10px;padding:9px 14px;min-height:42px;font:500 .9rem var(--fd);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--btn);color:#fff}.btn.sec{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#3B2A05}.btn.danger{background:transparent;color:var(--red);border:1px solid var(--line)}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.filt button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:5px 12px;font:500 .82rem var(--fd)}
+.filt button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.nl{display:grid;gap:8px}
+.ni{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:10px 12px;display:grid;gap:4px;cursor:pointer;background:var(--surface);text-align:left;color:var(--ink);width:100%}
+.ni.urgent{border-left-color:var(--red)}.ni.info{border-left-color:var(--muted)}
+.ni[aria-current=true]{outline:2px solid var(--blue);background:var(--surface-2)}
+.ni .t{font:600 .95rem var(--fd)}
+.ni .m{font-size:.8rem;color:var(--muted)}
+.st{font:500 .74rem/1 var(--fd);border-radius:99px;padding:4px 8px;white-space:nowrap;display:inline-block;margin-right:4px}
+.st.on{background:var(--ok-soft);color:var(--ok)}.st.wait{background:var(--gold-soft);color:#92400E}.st.off,.st.draft{background:var(--surface-2);color:var(--muted)}
+@media (prefers-color-scheme:dark){.st.wait{color:#FCD34D}}
+form{display:grid;gap:14px}
+.f{display:grid;gap:4px}
+.f>span{font:500 .88rem var(--fd)}
+.f small,.hint{color:var(--muted);font-size:.8rem}
+input[type=text],input[type=url],input[type=datetime-local],input[type=number],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--surface);color:var(--ink);min-height:44px;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font-size:.9rem;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--blue);background:var(--surface-2);font-weight:600}
+.box{border:1px dashed var(--blue);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--surface-2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:.88rem}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
+/* ตัวอย่างในกระดิ่ง (รูปแบบเดียวกับหน้าแรก) */
+.pv{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pv-h{padding:8px 12px;border-bottom:1px solid var(--line);font:600 .9rem var(--fd);display:flex;justify-content:space-between}
+.pv-h span{font-weight:500;color:var(--muted);font-size:.8rem}
+.it{padding:12px 14px;border-left:4px solid var(--blue);display:grid;gap:6px}
+.it.urgent{border-left-color:var(--red)}.it.info{border-left-color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font:500 .72rem/1 var(--fd);border-radius:99px;padding:4px 8px;background:var(--surface-2);color:var(--navy)}
+.it.urgent .tags span:first-child{background:var(--red-soft);color:var(--red)}
+.it h4{font-size:.98rem;font-weight:600}
+.it p{margin:0;font-size:.9rem;color:var(--muted);white-space:pre-line}
+.big{display:flex;gap:8px;align-items:baseline;font-size:.9rem}.big b{font:700 1.6rem/1 var(--fd);color:var(--red)}
+.bars{display:grid;gap:3px}.bar{display:grid;grid-template-columns:36px minmax(0,1fr) 26px;gap:8px;align-items:center;font-size:.8rem}
+.bar i{display:block;height:9px;border-radius:5px;background:var(--red)}.bar i.z{background:var(--line);width:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips b{font:500 .74rem/1 var(--fd);border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--surface-2)}
+.ia{display:flex;gap:8px;flex-wrap:wrap}.ia span{font:500 .85rem var(--fd);border-radius:9px;padding:7px 12px;border:1px solid var(--line)}.ia span.k{background:var(--btn);color:#fff;border-color:var(--btn)}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><img src="__LOGO__" alt="" width="40" height="58"><div><small>KJST PORTAL</small><h1>จัดการประกาศแจ้งเตือน</h1></div></div>
+  <div class="who" id="who" hidden><span>ลงชื่อเข้าใช้เป็น <b id="whoName"></b> · <span id="whoRole"></span></span><button type="button" id="out">ออกจากระบบ</button></div>
+</div></header>
+
+<main class="wrap">
+  <section class="card login" id="login">
+    <h2>สำหรับผู้บริหารและหัวหน้ากลุ่มบริหาร</h2>
+    <p>ลงชื่อเข้าใช้ด้วยบัญชี Google ของโรงเรียน (@kjst.ac.th) ระบบตรวจสิทธิ์จากตำแหน่งในฐานข้อมูลบุคลากร</p>
+    <div id="gbtn"></div>
+    <p class="err" id="loginErr" role="alert"></p>
+    <a class="btn sec" href="./">กลับหน้า KJST Portal</a>
+  </section>
+
+  <div class="grid" id="app" hidden>
+    <section class="card">
+      <div class="hrow"><h2>ประกาศทั้งหมด</h2><button type="button" class="btn pri" id="newBtn">+ สร้างประกาศ</button></div>
+      <div class="filt" id="filt"></div>
+      <div class="nl" id="nl"></div>
+    </section>
+
+    <section class="card">
+      <div class="hrow"><h2 id="fmTitle">สร้างประกาศ</h2><span class="hint" id="fmMeta"></span></div>
+      <form id="fm" novalidate>
+        <label class="f"><span>หัวข้อ</span><input type="text" id="title" maxlength="120" required></label>
+        <div class="f"><span>ชนิดประกาศ</span>
+          <div class="seg"><label><input type="radio" name="kind" value="text" checked> ข้อความ</label><label><input type="radio" name="kind" value="auto"> ข้อมูลอัตโนมัติจากระบบ</label></div></div>
+        <div class="box" id="autoBox" hidden>
+          <label class="f"><span>แหล่งข้อมูล</span><select id="source"><option value="ATT_LOW">นักเรียนมีเวลาเรียนต่ำกว่าเกณฑ์ (E-Attendance 2-2569)</option></select></label>
+          <div class="row2">
+            <label class="f"><span>เกณฑ์ต่ำกว่า (ร้อยละ)</span><input type="number" id="threshold" min="1" max="100" value="80"></label>
+            <label class="f"><span>แสดงเมื่อ</span><select id="showWhen"><option value="any">มีนักเรียนอย่างน้อย 1 คน</option><option value="always">แสดงเสมอ (แม้เป็น 0)</option></select></label>
+          </div>
+          <small class="hint">หน้าแรกแสดงเฉพาะจำนวนรายระดับและรายห้อง ไม่แสดงชื่อนักเรียน · ตัวเลขอัปเดตทุกชั่วโมง</small>
+        </div>
+        <label class="f"><span>รายละเอียด</span><textarea id="body" maxlength="1200"></textarea></label>
+        <div class="f"><span>ระดับความสำคัญ</span>
+          <div class="seg"><label><input type="radio" name="level" value="urgent"> ด่วน (แดง)</label><label><input type="radio" name="level" value="imp" checked> สำคัญ (น้ำเงิน)</label><label><input type="radio" name="level" value="info"> ทั่วไป (เทา)</label></div></div>
+        <div class="row2">
+          <label class="f"><span>เริ่มแสดง</span><input type="datetime-local" id="start"></label>
+          <label class="f"><span>สิ้นสุด</span><input type="datetime-local" id="end"><small>เว้นว่าง = ไม่มีกำหนดสิ้นสุด</small></label>
+        </div>
+        <div class="f"><span>เงื่อนไขการแสดง</span>
+          <div class="seg">
+            <label><input type="radio" name="cond" value="ack" checked> จนกว่ากดรับทราบ</label>
+            <label><input type="radio" name="cond" value="repeat"> รับทราบแล้วเตือนซ้ำ</label>
+            <label><input type="radio" name="cond" value="always"> แสดงตลอดช่วงเวลา</label>
+          </div>
+          <small id="condHint"></small></div>
+        <label class="f" id="repeatBox" hidden><span>เตือนซ้ำเมื่อ</span><select id="repeat"><option value="daily">ทุกวัน</option><option value="weekly">ทุกวันจันทร์ (สัปดาห์ละครั้ง)</option><option value="change">ตัวเลขเปลี่ยน (เฉพาะข้อมูลอัตโนมัติ)</option></select></label>
+        <div class="row2">
+          <label class="f"><span>ข้อความปุ่มลิงก์</span><input type="text" id="linkText" maxlength="60" placeholder="เช่น เปิดระบบ e-Score"></label>
+          <label class="f"><span>ลิงก์ (https://)</span><input type="url" id="link" maxlength="500" placeholder="https://"></label>
+        </div>
+        <div class="f"><span>กระดิ่ง</span><div class="seg"><label><input type="checkbox" id="ring" checked> ขยาย สั่น และมีเสียง 3 ครั้งเมื่อเปิดหน้าแรก</label></div></div>
+        <div class="f" id="bumpBox" hidden><div class="seg"><label><input type="checkbox" id="bump"> แจ้งเตือนทุกคนอีกครั้ง (คนที่รับทราบแล้วจะเห็นตัวเลขแดงใหม่)</label></div>
+          <small>แก้หัวข้อ รายละเอียด ระดับ หรือเกณฑ์ ระบบจะแจ้งเตือนใหม่ให้อัตโนมัติ</small></div>
+        <div class="acts">
+          <button type="button" class="btn sec" id="pvBtn">ดูตัวอย่าง</button>
+          <button type="button" class="btn sec" data-save="draft">บันทึกร่าง</button>
+          <button type="button" class="btn pri" data-save="published">เผยแพร่</button>
+          <button type="button" class="btn danger" data-save="archived" id="arcBtn" hidden>เก็บเข้าคลัง (หยุดแสดง)</button>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+      <div class="pv" id="pv" hidden><div class="pv-h">ตัวอย่างในกระดิ่งหน้าแรก <span>ยังไม่เผยแพร่</span></div><div id="pvBody"></div></div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const API = "__API_URL__";
+const CLIENT_ID = "387152732131-gfk59erhm4uivcmi026n6qdnnr48uufd.apps.googleusercontent.com";
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TH_M=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const thDT = s=>{const m=String(s||"").match(/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d:\d\d))?/);if(!m)return "";return `${+m[3]} ${TH_M[m[2]-1]} ${String(+m[1]+543).slice(2)}${m[4]?" "+m[4]:""}`};
+const LV={urgent:"ด่วน",imp:"สำคัญ",info:"ทั่วไป"};
+const S={tok:"",rows:[],now:"",cur:null,filter:"live"};
+const nowTxt=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+
+async function call(action,extra){
+  const r=await fetch(API,{method:"POST",redirect:"follow",body:JSON.stringify(Object.assign({action,idToken:S.tok},extra||{}))});
+  let j; try{j=await r.json()}catch(e){throw new Error("ระบบยังไม่พร้อม (ต้อง deploy เว็บแอปเวอร์ชันใหม่)")}
+  if(!j.ok){if(j.code==="AUTH"){signOut(j.error)}throw new Error(j.error||"เกิดข้อผิดพลาด")}
+  return j.data;
+}
+function signOut(err){
+  S.tok="";try{sessionStorage.removeItem("kjst.notice.tok")}catch(e){}
+  $("app").hidden=true;$("who").hidden=true;$("login").hidden=false;$("loginErr").textContent=err||"";
+  try{google.accounts.id.disableAutoSelect()}catch(e){}
+}
+async function signIn(tok){
+  S.tok=tok;$("loginErr").textContent="กำลังตรวจสิทธิ์…";
+  try{
+    const d=await call("list");
+    try{sessionStorage.setItem("kjst.notice.tok",tok)}catch(e){}
+    $("whoName").textContent=d.user.name;$("whoRole").textContent=d.user.role;$("who").hidden=false;
+    $("login").hidden=true;$("app").hidden=false;$("loginErr").textContent="";
+    S.rows=d.rows;S.now=d.now;renderList();if(!S.cur)fill(null);
+  }catch(e){if(S.tok)signOut(e.message);else $("loginErr").textContent=e.message}
+}
+function stateOf(r){
+  if(r.status==="archived")return ["off","เก็บเข้าคลัง"];
+  if(r.status!=="published")return ["draft","ร่าง"];
+  const n=S.now||nowTxt();
+  if(r.start&&r.start>n)return ["wait","ตั้งเวลาไว้"];
+  if(r.end&&r.end<n)return ["off","หมดเวลา"];
+  return ["on","กำลังแสดง"];
+}
+const FILT=[["live","กำลังแสดง/ตั้งเวลา"],["draft","ร่าง"],["old","หมดเวลา/คลัง"],["all","ทั้งหมด"]];
+function renderList(){
+  $("filt").innerHTML=FILT.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${S.filter===k}">${t}</button>`).join("");
+  const rows=S.rows.filter(r=>{const s=stateOf(r)[0];return S.filter==="all"||(S.filter==="live"&&(s==="on"||s==="wait"))||(S.filter==="draft"&&s==="draft")||(S.filter==="old"&&s==="off")})
+    .sort((a,b)=>a.updatedAt<b.updatedAt?1:-1);
+  $("nl").innerHTML=rows.length?rows.map(r=>{const [c,t]=stateOf(r);
+    const cond=r.cond==="always"?"แสดงตลอดช่วงเวลา":r.cond==="repeat"?"เตือนซ้ำ"+({daily:"ทุกวัน",weekly:"ทุกวันจันทร์",change:"เมื่อตัวเลขเปลี่ยน"}[r.repeat]||""):"จนกว่ากดรับทราบ";
+    return `<button type="button" class="ni ${esc(r.level)}" data-id="${esc(r.id)}" aria-current="${S.cur===r.id}">
+      <span class="t">${esc(r.title)}</span>
+      <span><span class="st ${c}">${t}</span><span class="m">${r.kind==="auto"?"อัตโนมัติ · ":""}${LV[r.level]||""} · ${cond}</span></span>
+      <span class="m">${r.start?thDT(r.start):"ทันที"} – ${r.end?thDT(r.end):"ไม่มีกำหนด"} · ฉบับที่ ${esc(r.version)} · แก้ไขล่าสุด ${esc(thDT(r.updatedAt))} โดย ${esc(r.updatedBy)}</span></button>`}).join("")
+    :`<p class="hint">ไม่มีประกาศในกลุ่มนี้</p>`;
+}
+const radio=(n,v)=>{const el=document.querySelector(`input[name=${n}][value="${v}"]`);if(el)el.checked=true};
+const rv=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+const toLocal=s=>s?s.replace(" ","T"):"";
+function fill(r){
+  S.cur=r?r.id:null;
+  $("fmTitle").textContent=r?"แก้ไขประกาศ":"สร้างประกาศ";
+  $("fmMeta").textContent=r?`รหัส ${r.id} · ฉบับที่ ${r.version}`:"";
+  $("title").value=r?r.title:"";$("body").value=r?r.body:"";
+  radio("kind",r?r.kind||"text":"text");radio("level",r?r.level:"imp");radio("cond",r?r.cond:"ack");
+  $("threshold").value=r&&r.threshold||80;$("showWhen").value=r&&r.showWhen||"any";$("repeat").value=r&&r.repeat||"daily";
+  $("start").value=r?toLocal(r.start):toLocal(nowTxt());$("end").value=r?toLocal(r.end):"";
+  $("linkText").value=r?r.linkText:"";$("link").value=r?r.link:"";$("ring").checked=!r||r.ring!=="N";
+  $("bump").checked=false;$("bumpBox").hidden=!r;$("arcBtn").hidden=!r||r.status==="archived";
+  $("msg").textContent="";$("pv").hidden=true;sync();renderList();
+}
+function sync(){
+  const auto=rv("kind")==="auto",cond=rv("cond");
+  $("autoBox").hidden=!auto;$("repeatBox").hidden=cond!=="repeat";
+  $("repeat").querySelector('[value=change]').disabled=!auto;if(!auto&&$("repeat").value==="change")$("repeat").value="daily";
+  $("condHint").textContent={ack:"นับเป็นตัวเลขแดงและกระดิ่งดังทุกครั้งที่เปิดหน้า จนกว่าผู้ใช้กดรับทราบ (จำแยกตามเครื่อง)",
+    repeat:"เหมือน \"จนกว่ากดรับทราบ\" แต่เมื่อถึงรอบที่กำหนด ประกาศจะกลับมาเตือนอีกครั้ง",
+    always:"แสดงในรายการตลอดช่วงเวลา ไม่มีปุ่มรับทราบ ไม่นับเป็นตัวเลขแดงและไม่ทำให้กระดิ่งดัง"}[cond]||"";
+}
+function formData(status){
+  return {id:S.cur||"",title:$("title").value.trim(),body:$("body").value.trim(),level:rv("level"),kind:rv("kind"),
+    threshold:$("threshold").value,showWhen:$("showWhen").value,start:$("start").value.replace("T"," "),end:$("end").value.replace("T"," "),
+    cond:rv("cond"),repeat:$("repeat").value,linkText:$("linkText").value.trim(),link:$("link").value.trim(),ring:$("ring").checked?"Y":"N",
+    status:status,bump:$("bump").checked};
+}
+function check(n){
+  if(!n.title)return "กรุณากรอกหัวข้อ";
+  if(n.link&&!/^https:\/\//.test(n.link))return "ลิงก์ต้องขึ้นต้นด้วย https://";
+  if(n.start&&n.end&&n.end<n.start)return "วันสิ้นสุดต้องอยู่หลังวันเริ่ม";
+  return "";
+}
+function pvHtml(n){
+  const d=n.data;const max=d?Math.max(1,...d.by.map(x=>x[1])):1;
+  const tags=[LV[n.lv]].concat(d?["อัปเดตอัตโนมัติ"]:[]);
+  return `<div class="it ${esc(n.lv)}"><div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div><h4>${esc(n.t)}</h4>
+   ${d?`<div class="big"><b>${d.low}</b><span>คน จากนักเรียน ${Number(d.total).toLocaleString("th-TH")} คน</span></div>
+   <div class="bars">${d.by.map(([g,k])=>`<div class="bar"><span>${esc(g)}</span>${k?`<i style="width:${Math.max(4,k/max*100)}%"></i>`:'<i class="z"></i>'}<span>${k}</span></div>`).join("")}</div>
+   <div class="chips">${d.cls.map(([c,k])=>`<b>${esc(c)} · ${k}</b>`).join("")}</div>`:""}
+   ${n.b?`<p>${esc(n.b)}</p>`:""}<div class="ia">${n.link?`<span>${esc(n.lt||"เปิดลิงก์")} ↗</span>`:""}${n.cond!=="always"?'<span class="k">รับทราบ</span>':""}</div></div>`;
+}
+const msg=(t,ok)=>{$("msg").textContent=t;$("msg").className="msg "+(ok?"ok":"bad")};
+$("fm").addEventListener("change",sync);
+$("newBtn").addEventListener("click",()=>fill(null));
+$("filt").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;S.filter=b.dataset.f;renderList()});
+$("nl").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;fill(S.rows.find(r=>r.id===b.dataset.id))});
+$("pvBtn").addEventListener("click",async()=>{
+  const n=formData("draft"),bad=check(n);if(bad)return msg(bad);
+  msg("กำลังสร้างตัวอย่าง…",true);
+  try{const d=await call("preview",{notice:n});$("pvBody").innerHTML=pvHtml(d.notice);$("pv").hidden=false;msg("",true)}catch(e){msg(e.message)}
+});
+document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",async()=>{
+  const st=b.dataset.save,n=formData(st),bad=check(n);if(bad)return msg(bad);
+  b.disabled=true;msg("กำลังบันทึก…",true);
+  try{
+    const d=await call("save",{notice:n});
+    const i=S.rows.findIndex(r=>r.id===d.row.id);if(i>=0)S.rows[i]=d.row;else S.rows.push(d.row);
+    S.now=nowTxt();fill(d.row);
+    msg(st==="published"?"เผยแพร่แล้ว หน้าแรกจะแสดงภายในประมาณ 5 นาที":st==="archived"?"เก็บเข้าคลังแล้ว หน้าแรกจะหยุดแสดงภายในประมาณ 5 นาที":"บันทึกร่างแล้ว (ยังไม่แสดงที่หน้าแรก)",true);
+  }catch(e){msg(e.message)}finally{b.disabled=false}
+}));
+$("out").addEventListener("click",()=>signOut(""));
+
+function initGis(){
+  if(!window.google||!google.accounts){return setTimeout(initGis,200)}
+  google.accounts.id.initialize({client_id:CLIENT_ID,hd:"kjst.ac.th",callback:r=>signIn(r.credential),auto_select:true,itp_support:true,use_fedcm_for_prompt:true});
+  google.accounts.id.renderButton($("gbtn"),{theme:"filled_blue",size:"large",shape:"pill",text:"signin_with",locale:"th"});
+  let t="";try{t=sessionStorage.getItem("kjst.notice.tok")||""}catch(e){}
+  if(t){try{const p=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));if(p.exp*1000>Date.now()+60000)return signIn(t)}catch(e){}}
+  google.accounts.id.prompt();
+}
+initGis();
+}
+</script>
+</body>
+</html>
