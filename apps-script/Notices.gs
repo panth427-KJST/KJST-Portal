@@ -75,6 +75,21 @@ function setupNotices() {
   Logger.log(JSON.stringify(attLow_(80, true)).slice(0, 400));
 }
 
+/** คำนวณเวลาเรียนล่วงหน้า (ใช้เวลาราว 40 วินาที) ให้ผู้เปิดหน้าแรกไม่ต้องรอ · ทำงานจาก trigger ทุกชั่วโมง */
+function warmNotices() {
+  const ths = {};
+  readNotices_().forEach(n => { if (n.kind === 'auto' && n.source === 'ATT_LOW' && n.status === 'published') ths[Number(n.threshold) || 80] = 1; });
+  Object.keys(ths).forEach(t => attLow_(Number(t), true));
+  CacheService.getScriptCache().remove('notices_pub');
+}
+/** Run ครั้งเดียวใน editor: ตั้ง trigger ให้ warmNotices ทำงานทุกชั่วโมง */
+function installNoticeTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'warmNotices').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('warmNotices').timeBased().everyHours(1).create();
+  warmNotices();
+  Logger.log('ตั้ง trigger warmNotices ทุกชั่วโมงแล้ว');
+}
+
 /* ---------- สาธารณะ ---------- */
 function noticesBody_() {
   const c = CacheService.getScriptCache();
@@ -147,7 +162,7 @@ function attLow_(th, fresh) {
   const key = s => s.replace(/\D+/g, ' ').trim().split(' ').map(x => ('00' + x).slice(-2)).join('');
   cls.sort((a, b) => key(a[0]) < key(b[0]) ? -1 : 1);
   const out = { total: total, low: low, by: Object.keys(by).sort().map(g => [g, by[g]]), cls: cls, at: nowText_() };
-  try { c.put(k, JSON.stringify(out), 3600); } catch (x) {}
+  try { c.put(k, JSON.stringify(out), 7200); } catch (x) {}
   return out;
 }
 
