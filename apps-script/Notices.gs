@@ -75,19 +75,19 @@ function setupNotices() {
   Logger.log(JSON.stringify(attLow_(80, true)).slice(0, 400));
 }
 
-/** คำนวณเวลาเรียนล่วงหน้า (ใช้เวลาราว 40 วินาที) ให้ผู้เปิดหน้าแรกไม่ต้องรอ · ทำงานจาก trigger ทุกชั่วโมง */
+/** นับเวลาเรียนวันละครั้ง (ใช้เวลาราว 40 วินาที) เก็บผลไว้ให้หน้าแรกอ่านทันที · ทำงานจาก trigger ทุกเช้า */
 function warmNotices() {
   const ths = {};
   readNotices_().forEach(n => { if (n.kind === 'auto' && n.source === 'ATT_LOW' && n.status === 'published') ths[Number(n.threshold) || 80] = 1; });
   Object.keys(ths).forEach(t => attLow_(Number(t), true));
   CacheService.getScriptCache().remove('notices_pub');
 }
-/** Run ครั้งเดียวใน editor: ตั้ง trigger ให้ warmNotices ทำงานทุกชั่วโมง */
+/** Run ครั้งเดียวใน editor: ตั้งให้ warmNotices ทำงานทุกวัน ช่วง 05:00–06:00 น. (ก่อนครูเปิดหน้าแรก) */
 function installNoticeTrigger() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'warmNotices').forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('warmNotices').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('warmNotices').timeBased().everyDays(1).atHour(5).inTimezone(TZ).create();
   warmNotices();
-  Logger.log('ตั้ง trigger warmNotices ทุกชั่วโมงแล้ว');
+  Logger.log('ตั้งให้นับเวลาเรียนทุกวัน 05:00–06:00 น. แล้ว');
 }
 
 /* ---------- สาธารณะ ---------- */
@@ -130,9 +130,10 @@ function shapeNotice_(n, today) {
     const r = n.repeat || 'daily';
     if (r === 'daily') key += '#' + today;
     else if (r === 'weekly') key += '#' + mondayOf_(today);
-    else if (r === 'change') key += '#' + (o.data ? o.data.low : o.v);
+    else if (r === 'change' && o.data && o.data.ids) o.ids = o.data.ids;   // เตือนใหม่เฉพาะเมื่อมีนักเรียนเพิ่มเข้ามาในรายการ (หน้าเว็บเทียบกับที่เคยรับทราบ)
     o.repeat = r;
   }
+  if (o.data) delete o.data.ids;
   o.key = o.cond === 'always' ? '' : key;
   return o;
 }
@@ -142,27 +143,36 @@ function mondayOf_(iso) {
   return Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
 }
 
-/** นับนักเรียนที่การมาเรียน (คอลัมน์ D ของชีตแต่ละห้อง) ต่ำกว่าเกณฑ์ · ส่งเฉพาะจำนวน */
+/** นับนักเรียนที่การมาเรียน (คอลัมน์ D ของชีตแต่ละห้อง) ต่ำกว่าเกณฑ์ · ส่งเฉพาะจำนวน
+ *  ids = รหัสแฮชของนักเรียนแต่ละคน (เกลือลับ + ห้อง + เลขประจำตัว) ใช้เทียบว่ามีคนเพิ่มใหม่หรือไม่ ย้อนกลับเป็นตัวตนไม่ได้
+ *  ผลเก็บใน Script Properties (นับใหม่วันละครั้งจาก warmNotices) */
 function attLow_(th, fresh) {
-  const c = CacheService.getScriptCache(), k = 'att_low_' + th;
-  if (!fresh) { const v = c.get(k); if (v) return JSON.parse(v); }
+  const props = PropertiesService.getScriptProperties(), k = 'ATT_LOW_' + th;
+  if (!fresh) { const v = props.getProperty(k); if (v) return JSON.parse(v); }
+  let salt = props.getProperty('ATT_SALT');
+  if (!salt) { salt = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('ATT_SALT', salt); }
   const ss = SpreadsheetApp.openById(ATT_ID);
-  let total = 0, low = 0; const by = {}, cls = [];
+  let total = 0, low = 0; const by = {}, cls = [], ids = [];
   ss.getSheets().forEach(sh => {
     const name = sh.getName(); if (!/^ม\.\d\/\d+$/.test(name)) return;
     const last = sh.getLastRow(); if (last < 2) return;
     let n = 0;
-    sh.getRange(2, 4, last - 1, 1).getDisplayValues().forEach(r => {
-      const m = String(r[0]).trim().match(/^([\d.]+)\s*%$/); if (!m) return;
-      total++; if (Number(m[1]) < th) n++;
+    sh.getRange(2, 2, last - 1, 3).getDisplayValues().forEach(r => {
+      const m = String(r[2]).trim().match(/^([\d.]+)\s*%$/); if (!m) return;
+      total++;
+      if (Number(m[1]) < th) {
+        n++;
+        const h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + name + '|' + String(r[0]).trim() + '|' + String(r[1]).trim(), Utilities.Charset.UTF_8);
+        ids.push(h.slice(0, 6).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join(''));
+      }
     });
     const g = name.split('/')[0]; by[g] = (by[g] || 0) + n; low += n;
     if (n) cls.push([name, n]);
   });
   const key = s => s.replace(/\D+/g, ' ').trim().split(' ').map(x => ('00' + x).slice(-2)).join('');
   cls.sort((a, b) => key(a[0]) < key(b[0]) ? -1 : 1);
-  const out = { total: total, low: low, by: Object.keys(by).sort().map(g => [g, by[g]]), cls: cls, at: nowText_() };
-  try { c.put(k, JSON.stringify(out), 7200); } catch (x) {}
+  const out = { total: total, low: low, by: Object.keys(by).sort().map(g => [g, by[g]]), cls: cls, ids: ids.sort(), at: nowText_() };
+  try { props.setProperty(k, JSON.stringify(out)); } catch (x) {}
   return out;
 }
 

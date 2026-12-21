@@ -122,7 +122,7 @@ textarea{min-height:90px;resize:vertical}
             <label class="f"><span>เกณฑ์ต่ำกว่า (ร้อยละ)</span><input type="number" id="threshold" min="1" max="100" value="80"></label>
             <label class="f"><span>แสดงเมื่อ</span><select id="showWhen"><option value="any">มีนักเรียนอย่างน้อย 1 คน</option><option value="always">แสดงเสมอ (แม้เป็น 0)</option></select></label>
           </div>
-          <small class="hint">หน้าแรกแสดงเฉพาะจำนวนรายระดับและรายห้อง ไม่แสดงชื่อนักเรียน · ตัวเลขอัปเดตทุกชั่วโมง</small>
+          <small class="hint">หน้าแรกแสดงเฉพาะจำนวนรายระดับและรายห้อง ไม่แสดงชื่อนักเรียน · ระบบนับใหม่ทุกเช้า (ราว 05:00 น.)</small>
         </div>
         <label class="f"><span>รายละเอียด</span><textarea id="body" maxlength="1200"></textarea></label>
         <div class="f"><span>ระดับความสำคัญ</span>
@@ -138,7 +138,7 @@ textarea{min-height:90px;resize:vertical}
             <label><input type="radio" name="cond" value="always"> แสดงตลอดช่วงเวลา</label>
           </div>
           <small id="condHint"></small></div>
-        <label class="f" id="repeatBox" hidden><span>เตือนซ้ำเมื่อ</span><select id="repeat"><option value="daily">ทุกวัน</option><option value="weekly">ทุกวันจันทร์ (สัปดาห์ละครั้ง)</option><option value="change">ตัวเลขเปลี่ยน (เฉพาะข้อมูลอัตโนมัติ)</option></select></label>
+        <label class="f" id="repeatBox" hidden><span>เตือนซ้ำเมื่อ</span><select id="repeat"><option value="daily">ทุกวัน</option><option value="weekly">ทุกวันจันทร์ (สัปดาห์ละครั้ง)</option><option value="change">มีนักเรียนเพิ่มเข้ามาในรายการ (เฉพาะข้อมูลอัตโนมัติ)</option></select></label>
         <div class="row2">
           <label class="f"><span>ข้อความปุ่มลิงก์</span><input type="text" id="linkText" maxlength="60" placeholder="เช่น เปิดระบบ e-Score"></label>
           <label class="f"><span>ลิงก์ (https://)</span><input type="url" id="link" maxlength="500" placeholder="https://"></label>
@@ -206,7 +206,7 @@ function renderList(){
   const rows=S.rows.filter(r=>{const s=stateOf(r)[0];return S.filter==="all"||(S.filter==="live"&&(s==="on"||s==="wait"))||(S.filter==="draft"&&s==="draft")||(S.filter==="old"&&s==="off")})
     .sort((a,b)=>a.updatedAt<b.updatedAt?1:-1);
   $("nl").innerHTML=rows.length?rows.map(r=>{const [c,t]=stateOf(r);
-    const cond=r.cond==="always"?"แสดงตลอดช่วงเวลา":r.cond==="repeat"?"เตือนซ้ำ"+({daily:"ทุกวัน",weekly:"ทุกวันจันทร์",change:"เมื่อตัวเลขเปลี่ยน"}[r.repeat]||""):"จนกว่ากดรับทราบ";
+    const cond=r.cond==="always"?"แสดงตลอดช่วงเวลา":r.cond==="repeat"?"เตือนซ้ำ"+({daily:"ทุกวัน",weekly:"ทุกวันจันทร์",change:"เมื่อมีนักเรียนเพิ่ม"}[r.repeat]||""):"จนกว่ากดรับทราบ";
     return `<button type="button" class="ni ${esc(r.level)}" data-id="${esc(r.id)}" aria-current="${S.cur===r.id}">
       <span class="t">${esc(r.title)}</span>
       <span><span class="st ${c}">${t}</span><span class="m">${r.kind==="auto"?"อัตโนมัติ · ":""}${LV[r.level]||""} · ${cond}</span></span>

@@ -4,8 +4,11 @@ const NOTICE_SNAPSHOT = __NOTICES__;
 const NB = {list:[], src:"", ac:null, rang:false, pendingSound:false};
 const nbAck = (()=>{try{return JSON.parse(store.get("kjst.notice.ack")||"{}")||{}}catch(e){return {}}})();
 const nbSaveAck = ()=>{const ks=Object.keys(nbAck).sort((a,b)=>nbAck[a]<nbAck[b]?1:-1).slice(0,300);const o={};ks.forEach(k=>o[k]=nbAck[k]);store.set("kjst.notice.ack",JSON.stringify(o))};
+const nbIds = (()=>{try{return JSON.parse(store.get("kjst.notice.ids")||"{}")||{}}catch(e){return {}}})();   // รหัสแฮชนักเรียนที่รับทราบแล้ว (ไม่ใช่ข้อมูลส่วนตัว)
+const nbNew = n=>Array.isArray(n.ids)&&nbAck[n.key]?n.ids.filter(h=>!(nbIds[n.key]||[]).includes(h)).length:0;
+const nbMarkAck = (n,t)=>{nbAck[n.key]=t;if(Array.isArray(n.ids)){nbIds[n.key]=n.ids.slice(0,500);const o={};Object.keys(nbIds).filter(k=>nbAck[k]).slice(-20).forEach(k=>o[k]=nbIds[k]);store.set("kjst.notice.ids",JSON.stringify(o))}};
 const nbMuted = ()=>store.get("kjst.notice.mute")==="1";
-const nbOpen = n=>n.key && !nbAck[n.key];
+const nbOpen = n=>!!n.key && (!nbAck[n.key] || nbNew(n)>0);
 const NB_LV = {urgent:"ด่วน",imp:"สำคัญ",info:"ทั่วไป"};
 const nbWhen = s=>{const m=String(s||"").match(/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d:\d\d))?/);if(!m)return "";const d=new Date(+m[1],m[2]-1,+m[3]);return `${d.getDate()} ${TH_M[d.getMonth()]} ${String(thYear(d)).slice(2)}${m[4]?" "+m[4]+" น.":""}`};
 
@@ -22,11 +25,11 @@ function nbRender(){
   $("#nbBtn").setAttribute("aria-label",open?`ประกาศสำคัญ ยังไม่รับทราบ ${open} รายการ`:"ประกาศสำคัญ");
   $("#nbAll").hidden=!open;
   $("#nbList").innerHTML=NB.list.length?NB.list.map(n=>{
-    const done=n.key&&nbAck[n.key];
-    const tags=[NB_LV[n.lv]||"ประกาศ"].concat(n.data?["อัปเดตอัตโนมัติ"]:[]).concat(n.cond==="repeat"?[{daily:"เตือนทุกวัน",weekly:"เตือนทุกสัปดาห์",change:"เตือนเมื่อตัวเลขเปลี่ยน"}[n.repeat]||"เตือนซ้ำ"]:[]);
+    const fresh=nbNew(n), done=n.key&&nbAck[n.key]&&!fresh;
+    const tags=[NB_LV[n.lv]||"ประกาศ"].concat(n.data?["อัปเดตอัตโนมัติ"]:[]).concat(n.cond==="repeat"?[{daily:"เตือนทุกวัน",weekly:"เตือนทุกสัปดาห์",change:"เตือนเมื่อมีนักเรียนเพิ่ม"}[n.repeat]||"เตือนซ้ำ"]:[]);
     const meta=[n.data&&n.data.at?`ข้อมูล ณ ${nbWhen(n.data.at)}`:"",n.end?`แสดงถึง ${nbWhen(n.end)}`:"",done?`รับทราบแล้ว ${nbWhen(nbAck[n.key])}`:""].filter(Boolean).join(" · ");
     return `<div class="nb-it ${esc(n.lv)}${done?" done":""}"><div class="nb-tags">${tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
-      <h4>${esc(n.t)}</h4>${nbData(n.data)}${n.b?`<p>${esc(n.b)}</p>`:""}
+      <h4>${esc(n.t)}</h4>${fresh?`<div class="nb-new">มีนักเรียนเพิ่มเข้ามา ${fresh} คน นับจากที่รับทราบครั้งก่อน</div>`:""}${nbData(n.data)}${n.b?`<p>${esc(n.b)}</p>`:""}
       <div class="nb-acts">${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.lt||"เปิดลิงก์")} <svg width="14" height="14"><use href="#i-ext"/></svg></a>`:""}${n.key?`<button type="button" data-ack="${esc(n.key)}"${done?" disabled":""}>${done?"รับทราบแล้ว ✓":"รับทราบ"}</button>`:""}</div>
       ${meta?`<div class="nb-meta">${esc(meta)}</div>`:""}</div>`;
   }).join(""):`<div class="nb-empty">ไม่มีประกาศในขณะนี้</div>`;
@@ -63,8 +66,9 @@ function nbToggle(show){const p=$("#nbPanel");show=show==null?p.hidden:show;p.hi
 $("#nbBtn").addEventListener("click",e=>{e.stopPropagation();nbToggle()});
 document.addEventListener("click",e=>{if(!$("#nbPanel").hidden&&!e.target.closest("#nb"))nbToggle(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#nbPanel").hidden){nbToggle(false);$("#nbBtn").focus()}});
-$("#nbList").addEventListener("click",e=>{const b=e.target.closest("[data-ack]");if(!b)return;const now=new Date();nbAck[b.dataset.ack]=`${iso(now)} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;nbSaveAck();nbRender()});
-$("#nbAll").addEventListener("click",()=>{const now=new Date(),t=`${iso(now)} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;NB.list.forEach(n=>{if(nbOpen(n))nbAck[n.key]=t});nbSaveAck();nbRender()});
+const nbNow=()=>{const d=new Date();return `${iso(d)} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+$("#nbList").addEventListener("click",e=>{const b=e.target.closest("[data-ack]");if(!b)return;const n=NB.list.find(x=>x.key===b.dataset.ack);if(n)nbMarkAck(n,nbNow());nbSaveAck();nbRender()});
+$("#nbAll").addEventListener("click",()=>{const t=nbNow();NB.list.forEach(n=>{if(nbOpen(n))nbMarkAck(n,t)});nbSaveAck();nbRender()});
 $("#nbMute").addEventListener("change",e=>store.set("kjst.notice.mute",e.target.checked?"1":"0"));
 (function(){
   const snap=()=>{if(!NB.src)nbLoad(NOTICE_SNAPSHOT,"snapshot")};

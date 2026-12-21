@@ -27,6 +27,7 @@
 .nb-it.urgent .nb-tags span:first-child{background:var(--urgent-soft);color:var(--urgent)}
 .nb-it h4{margin:0;font-family:var(--f-display);font-size:.98rem;font-weight:600;line-height:1.35}
 .nb-it p{margin:0;font-size:.9rem;color:var(--muted);white-space:pre-line}
+.nb-new{font:600 .85rem var(--f-display);color:var(--urgent);background:var(--urgent-soft);border-radius:8px;padding:6px 10px}
 .nb-big{display:flex;gap:8px;align-items:baseline;font-size:.9rem}
 .nb-big b{font:700 1.6rem/1 var(--f-display);color:var(--urgent)}
 .nb-bars{display:grid;gap:3px}
